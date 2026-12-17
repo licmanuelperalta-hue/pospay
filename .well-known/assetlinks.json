@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.licmanuelperalta_hue.twa",
+        "sha256_cert_fingerprints": ["15:00:D1:85:30:94:12:B4:FF:64:46:FF:FB:A4:14:9A:A2:30:CB:02:FD:62:D5:2C:BF:FD:B3:D4:3B:8F:29:2F"]
+      }
+    }]
