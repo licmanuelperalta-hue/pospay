@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#020617">
+  <title>POS Terminal Web v7</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --key: #334155;
+      --key-active: #475569;
+      --accent: #10b981;
+      --accent-dark: #059669;
+      --blue: #2563eb;
+      --danger: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+
+    body {
+      background: radial-gradient(circle at top, #1e293b 0%, #020617 70%);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100dvh;
+    }
+
+    .terminal-shell {
+      width: 100%;
+      max-width: 420px;
+      min-height: 100dvh;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    @media (min-width: 520px) {
+      body { padding: 18px; }
+      .terminal-shell {
+        min-height: 760px;
+        max-height: 860px;
+        border-radius: 28px;
+        border: 8px solid #111827;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7), inset 0 0 0 1px #334155;
+      }
+    }
+
+    /* Barra de estado Android POS */
+    .status-bar {
+      background: #020617;
+      color: #e2e8f0;
+      padding: 7px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.74rem;
+      font-weight: 600;
+      user-select: none;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    .status-left { display: flex; align-items: center; gap: 8px; }
+    .carrier-tag { font-size: 0.68rem; color: #94a3b8; letter-spacing: 0.03em; }
+    .status-icons { display: flex; align-items: center; gap: 7px; }
+    .status-icon { width: 14px; height: 14px; fill: currentColor; opacity: 0.9; }
+    .status-icon.bt-off { opacity: 0.3; }
+    .status-icon.bt-on { color: #38bdf8; opacity: 1; }
+
+    .battery-wrap { display: flex; align-items: center; gap: 4px; font-size: 0.7rem; }
+    .battery-body {
+      width: 20px; height: 10px;
+      border: 1.5px solid #e2e8f0; border-radius: 2.5px;
+      padding: 1px; position: relative; display: flex; align-items: center;
+    }
+    .battery-body::after {
+      content: ""; position: absolute; right: -3.5px;
+      width: 2px; height: 5px; background: #e2e8f0; border-radius: 0 1px 1px 0;
+    }
+    .battery-fill { height: 100%; width: 94%; background: var(--accent); border-radius: 1px; transition: width 0.3s ease; }
+
+    /* Contenido principal */
+    .terminal-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 12px 14px;
+      overflow-y: auto;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--panel);
+    }
+
+    .brand-title { display: flex; align-items: center; gap: 8px; }
+    .dot-live {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--accent); box-shadow: 0 0 8px var(--accent);
+    }
+    .badge { font-weight: 800; font-size: 0.85rem; letter-spacing: 0.04em; }
+
+    .mini-btn {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid #334155;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mini-btn.bt { background: var(--blue); border-color: var(--blue); }
+    .mini-btn.connected { background: var(--accent-dark); border-color: var(--accent-dark); }
+
+    /* Pestañas */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      margin: 10px 0 12px;
+      background: #020617;
+      padding: 4px;
+      border-radius: 10px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      padding: 8px 4px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--panel); color: var(--text); }
+
+    .view { display: none; flex: 1; flex-direction: column; }
+    .view.active { display: flex; }
+
+    /* Vista 0: Protocolos */
+    .protocol-header { text-align: center; margin-bottom: 12px; }
+    .protocol-header h2 { font-size: 1.1rem; color: var(--text); }
+    .protocol-header p { font-size: 0.76rem; color: var(--accent); margin-top: 3px; }
+    .protocol-list { display: flex; flex-direction: column; gap: 9px; }
+
+    .protocol-card {
+      background: var(--panel);
+      border: 1px solid #334155;
+      color: var(--text);
+      border-radius: 12px;
+      padding: 14px 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.15s, transform 0.1s;
+    }
+    .protocol-card:active { transform: scale(0.98); border-color: var(--accent); }
+    .protocol-name { font-size: 0.98rem; font-weight: 700; }
+    .protocol-sub { font-size: 0.73rem; color: var(--muted); margin-top: 2px; }
+    .protocol-status {
+      font-size: 0.66rem; font-weight: 700; padding: 4px 8px;
+      border-radius: 999px; background: #064e3b; color: #6ee7b7;
+    }
+
+    /* Vista 1: Terminal */
+    .screen {
+      background: var(--panel);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      text-align: right;
+    }
+
+    .student-tag { text-align: left; font-size: 0.74rem; color: var(--muted); margin-bottom: 8px; }
+    .mode-select {
+      width: 100%; background: var(--bg); color: var(--text);
+      border: 1px solid #334155; border-radius: 8px;
+      padding: 8px 10px; margin-bottom: 10px; font-size: 0.85rem;
+    }
+    .amount-label { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    .amount { font-size: 2.35rem; font-weight: 700; letter-spacing: -0.02em; margin-top: 3px; word-break: break-all; }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+      margin-bottom: 12px;
+    }
+
+    .key {
+      background: var(--key);
+      color: var(--text);
+      border: none;
+      border-radius: 12px;
+      padding: 15px 0;
+      font-size: 1.3rem;
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .key:active { background: var(--key-active); transform: scale(0.98); }
+    .key.clear { background: #7f1d1d; color: #fecaca; }
+
+    .pay-btn {
+      margin-top: auto;
+      width: 100%;
+      background: var(--accent);
+      color: #022c22;
+      border: none;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-transform: uppercase;
+    }
+    .pay-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* Vista 2: Historial */
+    .summary-card {
+      background: var(--panel); border-radius: 14px; padding: 13px;
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;
+    }
+    .summary-total { font-size: 1.45rem; font-weight: 800; color: var(--accent); }
+    .summary-sub { font-size: 0.76rem; color: var(--muted); }
+    .history-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .history-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+
+    .sale-item {
+      background: var(--panel); border-radius: 12px; padding: 11px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; cursor: pointer;
+    }
+    .sale-meta { font-size: 0.76rem; color: var(--muted); line-height: 1.4; }
+    .sale-title { color: var(--text); font-size: 0.86rem; font-weight: 700; }
+    .sale-right { text-align: right; }
+    .sale-amount { font-weight: 800; font-size: 0.98rem; color: var(--accent); }
+
+    .sync-pill {
+      display: inline-block; margin-top: 4px; padding: 2px 7px;
+      border-radius: 999px; font-size: 0.66rem; font-weight: 700;
+    }
+    .sync-ok { background: #064e3b; color: #6ee7b7; }
+    .sync-local { background: #451a03; color: #fcd34d; cursor: pointer; }
+
+    /* Vista 3: Config */
+    .config-card { background: var(--panel); border-radius: 14px; padding: 15px; display: flex; flex-direction: column; gap: 12px; }
+    .field label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+    .field input[type="text"],
+    .field input[type="url"] {
+      width: 100%; background: var(--bg); color: var(--text);
+      border: 1px solid #334155; border-radius: 8px; padding: 10px; font-size: 0.86rem;
+    }
+
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg);
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+    }
+    .toggle-row input { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
+
+    .save-btn { background: var(--blue); color: #fff; border: none; border-radius: 10px; padding: 11px; font-weight: 700; cursor: pointer; }
+    .hint { font-size: 0.74rem; color: var(--muted); line-height: 1.45; }
+
+    /* Barra inferior Android */
+    .android-navbar {
+      background: #020617; border-top: 1px solid #1e293b;
+      padding: 10px 36px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .nav-hw-btn {
+      background: transparent; border: none; color: #94a3b8;
+      cursor: pointer; padding: 4px 12px; display: flex; align-items: center; justify-content: center;
+    }
+    .nav-hw-btn:active { color: #f8fafc; }
+
+    /* === MODAL DE FLUJO DE COBRO === */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.92);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal.active { display: flex; }
+
+    .modal-card {
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid #334155;
+      width: 100%;
+      max-width: 350px;
+      border-radius: 18px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .modal-card.light {
+      background: #fff;
+      color: #0f172a;
+      border: none;
+    }
+
+    .flow-step { display: none; flex-direction: column; align-items: center; gap: 10px; }
+    .flow-step.active { display: flex; }
+
+    .flow-amount { font-size: 1.65rem; font-weight: 800; color: var(--accent); }
+    .flow-sub { font-size: 0.78rem; color: var(--muted); }
+
+    /* Pantalla NIP */
+    .pin-dots { display: flex; gap: 14px; margin: 8px 0; }
+    .pin-dot {
+      width: 16px; height: 16px; border-radius: 50%;
+      border: 2px solid #475569; background: transparent;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    .pin-dot.filled { background: var(--accent); border-color: var(--accent); }
+
+    .pin-pad {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .pin-key {
+      background: var(--panel); color: var(--text); border: 1px solid #334155;
+      border-radius: 10px; padding: 13px 0; font-size: 1.2rem; font-weight: 700; cursor: pointer;
+      touch-action: manipulation;
+    }
+    .pin-key:active { background: var(--key); }
+
+    /* Consola de conexión al servidor */
+    .spinner {
+      width: 44px; height: 44px;
+      border: 4px solid #1e293b; border-top-color: var(--accent);
+      border-radius: 50%; animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .progress-track {
+      width: 100%; height: 6px; background: #1e293b;
+      border-radius: 999px; overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%; width: 0%; background: var(--accent);
+      transition: width 0.35s ease;
+    }
+
+    .server-log {
+      width: 100%;
+      background: #020617;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 10px;
+      font-family: "Courier New", monospace;
+      font-size: 0.71rem;
+      color: #38bdf8;
+      text-align: left;
+      min-height: 112px;
+      line-height: 1.5;
+    }
+    .log-ok { color: #34d399; }
+    .log-err { color: #f87171; }
+
+    /* Ticket y botones */
+    .ticket {
+      width: 100%;
+      font-family: "Courier New", monospace;
+      font-size: 0.77rem;
+      text-align: left;
+      background: #f8fafc;
+      color: #0f172a;
+      border: 1px dashed #94a3b8;
+      padding: 11px;
+      margin: 4px 0;
+      white-space: pre-wrap;
+      line-height: 1.38;
+      max-height: 250px;
+      overflow-y: auto;
+    }
+
+    .modal-actions { width: 100%; display: grid; gap: 7px; margin-top: 4px; }
+    .btn-action {
+      width: 100%; border: none; border-radius: 10px;
+      padding: 10px; font-weight: 700; cursor: pointer; font-size: 0.85rem;
+    }
+    .btn-primary { background: var(--accent); color: #022c22; }
+    .btn-rawbt { background: var(--accent-dark); color: #fff; }
+    .btn-bt-print { background: var(--blue); color: #fff; }
+    .btn-web-print { background: #0f172a; color: #fff; }
+    .btn-cancel { background: #334155; color: #f8fafc; }
+    .btn-close { background: #e2e8f0; color: #0f172a; }
+
+    .result-icon {
+      width: 54px; height: 54px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.7rem; font-weight: 900;
+    }
+    .result-icon.err { background: rgba(239, 68, 68, 0.16); color: #f87171; border: 2px solid #ef4444; }
+
+    @media print {
+      body * { visibility: hidden; }
+      #ticketPreview, #ticketPreview * { visibility: visible; }
+      #ticketPreview {
+        position: fixed; top: 0; left: 0; width: 58mm; max-height: none;
+        border: none; background: #fff; color: #000;
+        font-size: 11px; padding: 0; margin: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="terminal-shell">
+    <!-- BARRA DE ESTADO ANDROID POS -->
+    <div class="status-bar">
+      <div class="status-left">
+        <span id="statusClock">12:00</span>
+        <span class="carrier-tag">POS-NET 4G</span>
+      </div>
+      <div class="status-icons">
+        <svg class="status-icon" viewBox="0 0 24 24" title="NFC Activo">
+          <path d="M20 2H4c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 18H4V4h16v16zM18 6h-5c-1.1 0-2 .9-2 2v2.28c-.6.35-1 .98-1 1.72 0 1.1.9 2 2 2s2-.9 2-2c0-.74-.4-1.38-1-1.72V8h3v8H8V8h2V6H6v12h12V6z"/>
+        </svg>
+        <svg id="statusBtIcon" class="status-icon bt-off" viewBox="0 0 24 24" title="Bluetooth">
+          <path d="M17.71 7.71L12 2h-1v7.59L6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 11 14.41V22h1l5.71-5.71-4.3-4.29 4.3-4.29zM13 5.83l1.88 1.88L13 9.59V5.83zm1.88 10.46L13 18.17v-3.76l1.88 1.88z"/>
+        </svg>
+        <svg class="status-icon" viewBox="0 0 24 24" title="Wi-Fi Conectado">
+          <path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/>
+        </svg>
+        <svg class="status-icon" viewBox="0 0 24 24" title="Señal 4G">
+          <path d="M2 22h20V2z"/>
+        </svg>
+        <div class="battery-wrap" title="Batería">
+          <span id="batteryText">94%</span>
+          <div class="battery-body"><div id="batteryFill" class="battery-fill"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="terminal-content">
+      <header class="topbar">
+        <div class="brand-title">
+          <span class="dot-live"></span>
+          <span class="badge">POS PAY</span>
+        </div>
+        <button id="btConnectBtn" class="mini-btn bt">BT Impresora</button>
+      </header>
+
+      <nav class="tabs">
+        <button class="tab-btn active" data-tab="protocolView">Protocolos</button>
+        <button class="tab-btn" data-tab="posView">Terminal</button>
+        <button class="tab-btn" data-tab="historyView">Historial</button>
+        <button class="tab-btn" data-tab="configView">Config</button>
+      </nav>
+
+      <!-- VISTA 0: PROTOCOLOS -->
+      <section id="protocolView" class="view active">
+        <div class="protocol-header">
+          <h2>Choose Protocol</h2>
+          <p>All 5 protocols are live</p>
+        </div>
+        <div class="protocol-list" id="protocolList">
+          <button class="protocol-card" data-protocol="Protocol 101.1">
+            <div>
+              <div class="protocol-name">Protocol 101.1</div>
+              <div class="protocol-sub">Transacción estándar offline</div>
+            </div>
+            <span class="protocol-status">LIVE</span>
+          </button>
+          <button class="protocol-card" data-protocol="Protocol 101.3">
+            <div>
+              <div class="protocol-name">Protocol 101.3</div>
+              <div class="protocol-sub">Autorización por código</div>
+            </div>
+            <span class="protocol-status">LIVE</span>
+          </button>
+          <button class="protocol-card" data-protocol="Protocol 101.8">
+            <div>
+              <div class="protocol-name">Protocol 101.8</div>
+              <div class="protocol-sub">Pago Contactless / NFC</div>
+            </div>
+            <span class="protocol-status">LIVE</span>
+          </button>
+          <button class="protocol-card" data-protocol="Protocol 201.3">
+            <div>
+              <div class="protocol-name">Protocol 201.3</div>
+              <div class="protocol-sub">Lectura Chip EMV</div>
+            </div>
+            <span class="protocol-status">LIVE</span>
+          </button>
+          <button class="protocol-card" data-protocol="Protocol 101.1 RM">
+            <div>
+              <div class="protocol-name">Protocol 101.1 RM</div>
+              <div class="protocol-sub">Registro manual de operación</div>
+            </div>
+            <span class="protocol-status">LIVE</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- VISTA 1: TERMINAL -->
+      <section id="posView" class="view">
+        <div class="screen">
+          <div id="studentDisplay" class="student-tag">Operador: Caja 01</div>
+          <select id="payMode" class="mode-select">
+            <option value="Protocol 101.1">Protocol 101.1</option>
+            <option value="Protocol 101.3">Protocol 101.3</option>
+            <option value="Protocol 101.8">Protocol 101.8</option>
+            <option value="Protocol 201.3">Protocol 201.3</option>
+            <option value="Protocol 101.1 RM">Protocol 101.1 RM</option>
+          </select>
+          <div class="amount-label">Total a cobrar (MXN)</div>
+          <div id="amountDisplay" class="amount">$0.00</div>
+        </div>
+
+        <div class="keypad" id="keypad">
+          <button class="key" data-val="1">1</button>
+          <button class="key" data-val="2">2</button>
+          <button class="key" data-val="3">3</button>
+          <button class="key" data-val="4">4</button>
+          <button class="key" data-val="5">5</button>
+          <button class="key" data-val="6">6</button>
+          <button class="key" data-val="7">7</button>
+          <button class="key" data-val="8">8</button>
+          <button class="key" data-val="9">9</button>
+          <button class="key clear" data-action="clear">C</button>
+          <button class="key" data-val="0">0</button>
+          <button class="key" data-action="back">⌫</button>
+        </div>
+
+        <button id="payBtn" class="pay-btn" disabled>Cobrar</button>
+      </section>
+
+      <!-- VISTA 2: HISTORIAL -->
+      <section id="historyView" class="view">
+        <div class="summary-card">
+          <div>
+            <div class="summary-sub">Corte acumulado local</div>
+            <div id="summaryTotal" class="summary-total">$0.00</div>
+          </div>
+          <div style="text-align:right;">
+            <div id="summaryCount" class="summary-sub">0 ventas</div>
+            <div id="summaryPending" class="summary-sub">0 sin sincronizar</div>
+          </div>
+        </div>
+
+        <div class="history-actions">
+          <button id="exportCsvBtn" class="mini-btn">Exportar CSV</button>
+          <button id="clearHistoryBtn" class="mini-btn" style="color:#fca5a5;">Limpiar historial</button>
+        </div>
+
+        <div id="historyList" class="history-list"></div>
+      </section>
+
+      <!-- VISTA 3: CONFIGURACIÓN -->
+      <section id="configView" class="view">
+        <div class="config-card">
+          <div class="field">
+            <label for="studentNameInput">Operador o equipo</label>
+            <input id="studentNameInput" type="text" placeholder="Ej. Caja 01 - Equipo 3">
+          </div>
+          <div class="field">
+            <label for="webhookUrlInput">URL de Google Apps Script (Web App)</label>
+            <input id="webhookUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec">
+          </div>
+          <label class="toggle-row">
+            <span>Impresión automática en interna (RawBT)</span>
+            <input id="autoPrintRawBtInput" type="checkbox">
+          </label>
+          <button id="saveConfigBtn" class="save-btn">Guardar configuración</button>
+          <p class="hint">
+            Con <strong>RawBT</strong> instalado en tu terminal Android POS, al aprobar el NIP el ticket saldrá directo por la impresora interna de 58 mm. Si pruebas desde PC, desactiva la casilla para evitar avisos del navegador.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <!-- BARRA INFERIOR ANDROID -->
+    <footer class="android-navbar">
+      <button class="nav-hw-btn" id="hwBackBtn" title="Atrás (Protocolos)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H19v-2z"/></svg>
+      </button>
+      <button class="nav-hw-btn" id="hwHomeBtn" title="Inicio (Protocolos)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="8"/></svg>
+      </button>
+      <button class="nav-hw-btn" id="hwHistoryBtn" title="Historial">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+      </button>
+    </footer>
+  </div>
+
+  <!-- MODAL DE COBRO -->
+  <div id="modal" class="modal">
+    <div id="modalCard" class="modal-card">
+
+      <!-- PASO 1: CAPTURA DIRECTA DE NIP -->
+      <div id="stepPin" class="flow-step">
+        <div id="pinProtocolTag" class="flow-sub">Protocol 101.1</div>
+        <div id="pinAmountTag" class="flow-amount">$0.00</div>
+        <h3>Ingrese su NIP</h3>
+        <p class="flow-sub">Tarjeta: VISA **** 4521 · 4 dígitos</p>
+        <div class="pin-dots" id="pinDots">
+          <span class="pin-dot"></span>
+          <span class="pin-dot"></span>
+          <span class="pin-dot"></span>
+          <span class="pin-dot"></span>
+        </div>
+        <div class="pin-pad" id="pinPad">
+          <button class="pin-key" data-pin="1">1</button>
+          <button class="pin-key" data-pin="2">2</button>
+          <button class="pin-key" data-pin="3">3</button>
+          <button class="pin-key" data-pin="4">4</button>
+          <button class="pin-key" data-pin="5">5</button>
+          <button class="pin-key" data-pin="6">6</button>
+          <button class="pin-key" data-pin="7">7</button>
+          <button class="pin-key" data-pin="8">8</button>
+          <button class="pin-key" data-pin="9">9</button>
+          <button class="pin-key" data-pin-action="cancel" style="color:#fca5a5;">✕</button>
+          <button class="pin-key" data-pin="0">0</button>
+          <button class="pin-key" data-pin-action="back">⌫</button>
+        </div>
+      </div>
+
+      <!-- PASO 2: CONEXIÓN AL SERVIDOR -->
+      <div id="stepServer" class="flow-step">
+        <div class="spinner"></div>
+        <h3 id="serverHeading">Conectando al servidor...</h3>
+        <div class="progress-track">
+          <div id="serverProgress" class="progress-bar"></div>
+        </div>
+        <div id="serverLog" class="server-log"></div>
+      </div>
+
+      <!-- PASO 3: RECHAZADA -->
+      <div id="stepDeclined" class="flow-step">
+        <div class="result-icon err">✕</div>
+        <h3 style="color:#f87171;">Operación Rechazada</h3>
+        <p id="declinedReason" class="flow-sub">Código [55]: NIP incorrecto</p>
+        <div class="modal-actions">
+          <button id="retryPinBtn" class="btn-action btn-primary">Reintentar NIP</button>
+          <button id="closeDeclinedBtn" class="btn-action btn-cancel">Cancelar</button>
+        </div>
+      </div>
+
+      <!-- PASO 4: APROBADA Y TICKET -->
+      <div id="stepTicket" class="flow-step">
+        <h3 id="modalTitle" style="color:#059669;">Operación Aprobada</h3>
+        <p id="modalStatus" style="font-size:0.78rem; color:#475569;"></p>
+        <pre id="ticketPreview" class="ticket"></pre>
+        <div class="modal-actions">
+          <button id="printRawBtBtn" class="btn-action btn-rawbt">Imprimir en Interna (RawBT)</button>
+          <button id="printBtBtn" class="btn-action btn-bt-print">Imprimir en BT Externo</button>
+          <button id="printWebBtn" class="btn-action btn-web-print">Imprimir / PDF (58mm)</button>
+          <button id="closeModalBtn" class="btn-action btn-close">Finalizar</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_HISTORY = "pos_edu_history_v7";
+    const STORAGE_CONFIG = "pos_edu_config_v7";
+
+    let cents = "";
+    let currentPin = "";
+    let lastSale = null;
+    let lastTicketText = "";
+    let btCharacteristic = null;
+    let isReprintModal = false;
+
+    const isAndroid = /Android/i.test(navigator.userAgent);
+
+    let config = JSON.parse(localStorage.getItem(STORAGE_CONFIG) || "null") || {
+      studentName: "Caja 01",
+      webhookUrl: "",
+      autoPrintRawBT: isAndroid
+    };
+    let salesHistory = JSON.parse(localStorage.getItem(STORAGE_HISTORY) || "[]");
+
+    // Sonidos tipo terminal POS (Web Audio API)
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+
+    function playBeep(freq = 1800, duration = 0.06, type = "sine") {
+      try {
+        if (!audioCtx) audioCtx = new AudioCtx();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.value = 0.08;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch {}
+    }
+
+    function playSuccessSound() {
+      playBeep(1900, 0.09);
+      setTimeout(() => playBeep(2400, 0.14), 110);
+    }
+
+    function playErrorSound() {
+      playBeep(380, 0.18, "sawtooth");
+      setTimeout(() => playBeep(280, 0.25, "sawtooth"), 200);
+    }
+
+    // Referencias DOM
+    const amountDisplay = document.getElementById("amountDisplay");
+    const studentDisplay = document.getElementById("studentDisplay");
+    const payBtn = document.getElementById("payBtn");
+    const payMode = document.getElementById("payMode");
+    const modal = document.getElementById("modal");
+    const modalCard = document.getElementById("modalCard");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalStatus = document.getElementById("modalStatus");
+    const ticketPreview = document.getElementById("ticketPreview");
+    const btConnectBtn = document.getElementById("btConnectBtn");
+    const statusBtIcon = document.getElementById("statusBtIcon");
+    const studentNameInput = document.getElementById("studentNameInput");
+    const webhookUrlInput = document.getElementById("webhookUrlInput");
+    const autoPrintRawBtInput = document.getElementById("autoPrintRawBtInput");
+
+    // Reloj y batería
+    function updateClock() {
+      document.getElementById("statusClock").textContent = new Date().toLocaleTimeString("es-MX", {
+        hour: "2-digit", minute: "2-digit", hour12: false
+      });
+    }
+    updateClock();
+    setInterval(updateClock, 15000);
+
+    if (navigator.getBattery) {
+      navigator.getBattery().then((bat) => {
+        const renderBat = () => {
+          const pct = Math.round(bat.level * 100);
+          document.getElementById("batteryText").textContent = `${pct}%`;
+          const fill = document.getElementById("batteryFill");
+          fill.style.width = `${pct}%`;
+          fill.style.background = pct <= 20 ? "#ef4444" : "#10b981";
+        };
+        renderBat();
+        bat.addEventListener("levelchange", renderBat);
+      }).catch(() => {});
+    }
+
+    function formatCurrency(num) {
+      return Number(num || 0).toLocaleString("es-MX", { style: "currency", currency: "MXN" });
+    }
+
+    function updateScreen() {
+      const amountNum = parseInt(cents || "0", 10) / 100;
+      amountDisplay.textContent = formatCurrency(amountNum);
+      payBtn.disabled = !(amountNum > 0);
+      studentDisplay.textContent = `Operador: ${config.studentName}`;
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabId));
+      document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === tabId));
+      if (tabId === "historyView") renderHistory();
+    }
+
+    function showFlowStep(stepId, isLight = false) {
+      modalCard.classList.toggle("light", isLight);
+      document.querySelectorAll(".flow-step").forEach(s => s.classList.toggle("active", s.id === stepId));
+      modal.classList.add("active");
+    }
+
+    function generateHex(len) {
+      let out = "";
+      const chars = "0123456789ABCDEF";
+      for (let i = 0; i < len; i++) out += chars[Math.floor(Math.random() * 16)];
+      return out;
+    }
+
+    function cleanAscii(str) {
+      return String(str || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    }
+
+    function buildTicketText(sale) {
+      return [
+        "          POS PAY TERMINAL",
+        "       COMPROBANTE DE VENTA",
+        "--------------------------------",
+        `OPERADOR:  ${sale.alumno}`,
+        `FECHA:     ${sale.fecha}`,
+        `FOLIO:     ${sale.folio}`,
+        `AUTH CODE: ${sale.authCode || "000000"}`,
+        `PROTOCOLO: ${sale.metodo}`,
+        `TARJETA:   VISA **** 4521 (CHIP)`,
+        `AID:       A0000000031010`,
+        `ARQC:      ${sale.arqc || "9F26A1B2C3D4E5F6"}`,
+        "--------------------------------",
+        `TOTAL:     ${formatCurrency(sale.montoNumero)}`,
+        `RESPUESTA: 00 - APROBADA`,
+        "--------------------------------",
+        "      AUTORIZADO POR NIP",
+        "      GRACIAS POR SU COMPRA",
+        "\n\n"
+      ].join("\n");
+    }
+
+    // Construye comandos ESC/POS con formato profesional para impresora 58mm
+    function buildEscPosBytes(sale) {
+      const enc = new TextEncoder();
+      const parts = [
+        new Uint8Array([0x1B, 0x40]),             // Inicializar
+        new Uint8Array([0x1B, 0x61, 0x01]),       // Centrar
+        new Uint8Array([0x1B, 0x45, 0x01]),       // Negrita ON
+        new Uint8Array([0x1D, 0x21, 0x11]),       // Doble tamaño
+        enc.encode("POS PAY\n"),
+        new Uint8Array([0x1D, 0x21, 0x00]),       // Tamaño normal
+        enc.encode("COMPROBANTE DE VENTA\n"),
+        new Uint8Array([0x1B, 0x45, 0x00]),       // Negrita OFF
+        enc.encode("--------------------------------\n"),
+        new Uint8Array([0x1B, 0x61, 0x00]),       // Alinear izquierda
+        enc.encode(cleanAscii(
+          `OPERADOR:  ${sale.alumno}\n` +
+          `FECHA:     ${sale.fecha}\n` +
+          `FOLIO:     ${sale.folio}\n` +
+          `AUTH CODE: ${sale.authCode || "000000"}\n` +
+          `PROTOCOLO: ${sale.metodo}\n` +
+          `TARJETA:   VISA **** 4521\n` +
+          `AID:       A0000000031010\n` +
+          `ARQC:      ${sale.arqc || "9F26A1B2C3D4E5F6"}\n` +
+          "--------------------------------\n"
+        )),
+        new Uint8Array([0x1B, 0x61, 0x01]),       // Centrar
+        new Uint8Array([0x1B, 0x45, 0x01]),       // Negrita ON
+        new Uint8Array([0x1D, 0x21, 0x01]),       // Doble altura
+        enc.encode(cleanAscii(`TOTAL: ${formatCurrency(sale.montoNumero)}\n`)),
+        new Uint8Array([0x1D, 0x21, 0x00]),       // Normal
+        enc.encode("00 - APROBADA\n"),
+        new Uint8Array([0x1B, 0x45, 0x00]),       // Negrita OFF
+        enc.encode("--------------------------------\n"),
+        enc.encode("AUTORIZADO POR NIP\n"),
+        enc.encode("GRACIAS POR SU COMPRA\n\n\n\n"),
+        new Uint8Array([0x1D, 0x56, 0x42, 0x00])  // Corte / avance
+      ];
+
+      const totalLen = parts.reduce((sum, arr) => sum + arr.length, 0);
+      const merged = new Uint8Array(totalLen);
+      let offset = 0;
+      for (const arr of parts) {
+        merged.set(arr, offset);
+        offset += arr.length;
+      }
+      return merged;
+    }
+
+    function uint8ToBase64(bytes) {
+      let binary = "";
+      for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+      return btoa(binary);
+    }
+
+    // Disparo directo a impresora interna vía RawBT
+    function printViaRawBT(sale) {
+      if (!sale) return;
+      const bytes = buildEscPosBytes(sale);
+      const b64 = uint8ToBase64(bytes);
+      window.location.href = `rawbt:base64,${b64}`;
+    }
+
+    // Navegación
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => { playBeep(1400, 0.03); switchTab(btn.dataset.tab); });
+    });
+    document.getElementById("hwBackBtn").addEventListener("click", () => switchTab("protocolView"));
+    document.getElementById("hwHomeBtn").addEventListener("click", () => switchTab("protocolView"));
+    document.getElementById("hwHistoryBtn").addEventListener("click", () => switchTab("historyView"));
+
+    document.getElementById("protocolList").addEventListener("click", (e) => {
+      const card = e.target.closest(".protocol-card");
+      if (!card) return;
+      playBeep(1700, 0.05);
+      payMode.value = card.dataset.protocol;
+      switchTab("posView");
+    });
+
+    // Teclado principal
+    document.getElementById("keypad").addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      playBeep(1600, 0.035);
+      if (btn.dataset.action === "clear") cents = "";
+      else if (btn.dataset.action === "back") cents = cents.slice(0, -1);
+      else if (btn.dataset.val && cents.length < 8) {
+        if (cents === "" && btn.dataset.val === "0") return;
+        cents += btn.dataset.val;
+      }
+      updateScreen();
+    });
+
+    function updatePinDots() {
+      document.querySelectorAll("#pinDots .pin-dot").forEach((dot, i) => {
+        dot.classList.toggle("filled", i < currentPin.length);
+      });
+    }
+
+    // Cobrar -> manda directo a digitar el NIP
+    payBtn.addEventListener("click", () => {
+      isReprintModal = false;
+      playBeep(1900, 0.06);
+      const amountNum = parseInt(cents || "0", 10) / 100;
+      document.getElementById("pinProtocolTag").textContent = payMode.value;
+      document.getElementById("pinAmountTag").textContent = formatCurrency(amountNum);
+      currentPin = "";
+      updatePinDots();
+      showFlowStep("stepPin");
+    });
+
+    // Teclado de NIP
+    document.getElementById("pinPad").addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+
+      if (btn.dataset.pinAction === "cancel") {
+        playBeep(900, 0.05);
+        modal.classList.remove("active");
+        return;
+      }
+      if (btn.dataset.pinAction === "back") {
+        playBeep(1200, 0.03);
+        currentPin = currentPin.slice(0, -1);
+        updatePinDots();
+        return;
+      }
+      if (btn.dataset.pin && currentPin.length < 4) {
+        playBeep(1750, 0.035);
+        currentPin += btn.dataset.pin;
+        updatePinDots();
+        if (currentPin.length === 4) {
+          setTimeout(() => runServerProcess(currentPin), 220);
+        }
+      }
+    });
+
+    const sleep = (ms) => new Promise(res => setTimeout(res, ms));
+
+    // Proceso de conexión con servidor host
+    async function runServerProcess(pinCode) {
+      showFlowStep("stepServer");
+      const logBox = document.getElementById("serverLog");
+      const bar = document.getElementById("serverProgress");
+      const heading = document.getElementById("serverHeading");
+
+      logBox.innerHTML = "";
+      bar.style.width = "10%";
+      heading.textContent = "Leyendo chip EMV...";
+
+      const arqc = generateHex(16);
+      const authCode = String(Math.floor(100000 + Math.random() * 900000));
+      const isDeclined = pinCode === "0000";
+
+      const steps = [
+        { pct: "22%", head: "Leyendo chip EMV...", text: `> AID A0000000031010 (${payMode.value})`, delay: 450 },
+        { pct: "42%", head: "Cifrando transacción...", text: `> ARQC: ${arqc}`, delay: 500 },
+        { pct: "62%", head: "Conectando al servidor...", text: "> Handshake TLS 1.3 con host.pos-net:443...", delay: 650 },
+        { pct: "80%", head: "Enviando solicitud...", text: "> TX ISO 8583 [MTI 0200] · PIN Block cifrado", delay: 650 },
+        { pct: "94%", head: "Esperando respuesta...", text: "> Validando autorización con banco emisor...", delay: 700 }
+      ];
+
+      for (const st of steps) {
+        bar.style.width = st.pct;
+        heading.textContent = st.head;
+        const line = document.createElement("div");
+        line.textContent = st.text;
+        logBox.appendChild(line);
+        await sleep(st.delay);
+      }
+
+      bar.style.width = "100%";
+
+      if (isDeclined) {
+        const errLine = document.createElement("div");
+        errLine.className = "log-err";
+        errLine.textContent = "> RX [55] DECLINED · NIP INCORRECTO";
+        logBox.appendChild(errLine);
+        playErrorSound();
+        await sleep(650);
+        showFlowStep("stepDeclined");
+        return;
+      }
+
+      const okLine = document.createElement("div");
+      okLine.className = "log-ok";
+      okLine.textContent = `> RX [00] APPROVED · AUTH #${authCode}`;
+      logBox.appendChild(okLine);
+      playSuccessSound();
+      await sleep(600);
+
+      // Registrar venta
+      const sale = {
+        folio: "TXN-" + Math.floor(100000 + Math.random() * 900000),
+        authCode,
+        arqc,
+        fecha: new Date().toLocaleString("es-MX"),
+        alumno: config.studentName,
+        metodo: payMode.value,
+        montoNumero: parseInt(cents || "0", 10) / 100,
+        estado: "APROBADA",
+        synced: false
+      };
+
+      lastSale = sale;
+      salesHistory.unshift(sale);
+      localStorage.setItem(STORAGE_HISTORY, JSON.stringify(salesHistory));
+
+      lastTicketText = buildTicketText(sale);
+      modalTitle.textContent = "Operación Aprobada";
+      ticketPreview.textContent = lastTicketText;
+      showFlowStep("stepTicket", true);
+
+      // Disparo automático a la impresora térmica interna vía RawBT
+      if (config.autoPrintRawBT) {
+        modalStatus.textContent = "Imprimiendo ticket en terminal...";
+        printViaRawBT(sale);
+      }
+
+      if (config.webhookUrl) {
+        const ok = await syncSaleToSheets(sale);
+        sale.synced = ok;
+        localStorage.setItem(STORAGE_HISTORY, JSON.stringify(salesHistory));
+        modalStatus.textContent = ok
+          ? "Impreso y registrado en Google Sheets"
+          : "Guardado en local (reintenta en Historial)";
+      } else if (!config.autoPrintRawBT) {
+        modalStatus.textContent = "Guardado en historial local";
+      }
+    }
+
+    document.getElementById("retryPinBtn").addEventListener("click", () => {
+      currentPin = "";
+      updatePinDots();
+      showFlowStep("stepPin");
+    });
+
+    document.getElementById("closeDeclinedBtn").addEventListener("click", () => {
+      modal.classList.remove("active");
+    });
+
+    // Envío a Google Sheets
+    async function syncSaleToSheets(sale) {
+      if (!config.webhookUrl) return false;
+      try {
+        const res = await fetch(config.webhookUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(sale)
+        });
+        if (!res.ok) return false;
+        const json = await res.json();
+        return json.status === "ok";
+      } catch {
+        return false;
+      }
+    }
+
+    // Historial
+    function renderHistory() {
+      const list = document.getElementById("historyList");
+      const total = salesHistory.reduce((acc, s) => acc + Number(s.montoNumero || 0), 0);
+      const pending = salesHistory.filter(s => !s.synced).length;
+
+      document.getElementById("summaryTotal").textContent = formatCurrency(total);
+      document.getElementById("summaryCount").textContent = `${salesHistory.length} ventas`;
+      document.getElementById("summaryPending").textContent = `${pending} sin sincronizar`;
+
+      list.innerHTML = "";
+      if (salesHistory.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "hint";
+        empty.style.textAlign = "center";
+        empty.style.marginTop = "20px";
+        empty.textContent = "Aún no hay operaciones registradas.";
+        list.appendChild(empty);
+        return;
+      }
+
+      salesHistory.forEach((sale, idx) => {
+        const card = document.createElement("div");
+        card.className = "sale-item";
+
+        const meta = document.createElement("div");
+        meta.className = "sale-meta";
+
+        const title = document.createElement("div");
+        title.className = "sale-title";
+        title.textContent = `${sale.folio} · ${sale.metodo}`;
+
+        const dateLine = document.createElement("div");
+        dateLine.textContent = `${sale.fecha} · AUTH ${sale.authCode || "------"}`;
+
+        const studentLine = document.createElement("div");
+        studentLine.textContent = sale.alumno;
+
+        meta.appendChild(title);
+        meta.appendChild(dateLine);
+        meta.appendChild(studentLine);
+
+        const right = document.createElement("div");
+        right.className = "sale-right";
+
+        const amt = document.createElement("div");
+        amt.className = "sale-amount";
+        amt.textContent = formatCurrency(sale.montoNumero);
+
+        const pill = document.createElement("span");
+        pill.className = `sync-pill ${sale.synced ? "sync-ok" : "sync-local"}`;
+        pill.textContent = sale.synced ? "Sheets OK" : (config.webhookUrl ? "Reintentar" : "Solo local");
+
+        if (!sale.synced && config.webhookUrl) {
+          pill.addEventListener("click", async (e) => {
+            e.stopPropagation();
+            pill.textContent = "Enviando...";
+            const ok = await syncSaleToSheets(sale);
+            salesHistory[idx].synced = ok;
+            localStorage.setItem(STORAGE_HISTORY, JSON.stringify(salesHistory));
+            renderHistory();
+          });
+        }
+
+        right.appendChild(amt);
+        right.appendChild(pill);
+        card.appendChild(meta);
+        card.appendChild(right);
+
+        card.addEventListener("click", () => {
+          isReprintModal = true;
+          lastSale = sale;
+          lastTicketText = buildTicketText(sale);
+          modalTitle.textContent = `Reimpresión ${sale.folio}`;
+          modalStatus.textContent = sale.synced ? "Sincronizado en Sheets" : "Registro local";
+          ticketPreview.textContent = lastTicketText;
+          showFlowStep("stepTicket", true);
+        });
+
+        list.appendChild(card);
+      });
+    }
+
+    // Exportar CSV
+    document.getElementById("exportCsvBtn").addEventListener("click", () => {
+      if (!salesHistory.length) return alert("No hay ventas para exportar.");
+      const rows = [
+        ["Fecha", "Operador", "Folio", "AuthCode", "Protocolo", "Monto", "Estado", "Sincronizado"],
+        ...salesHistory.map(s => [
+          `"${s.fecha}"`, `"${s.alumno}"`, s.folio, s.authCode || "", `"${s.metodo}"`,
+          s.montoNumero.toFixed(2), `"${s.estado}"`, s.synced ? "SI" : "NO"
+        ])
+      ];
+      const blob = new Blob([rows.map(r => r.join(",")).join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `corte-pos-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // Limpiar historial
+    document.getElementById("clearHistoryBtn").addEventListener("click", () => {
+      if (!confirm("¿Borrar el historial guardado en este dispositivo?")) return;
+      salesHistory = [];
+      localStorage.removeItem(STORAGE_HISTORY);
+      renderHistory();
+    });
+
+    // Configuración
+    studentNameInput.value = config.studentName;
+    webhookUrlInput.value = config.webhookUrl;
+    autoPrintRawBtInput.checked = Boolean(config.autoPrintRawBT);
+
+    document.getElementById("saveConfigBtn").addEventListener("click", () => {
+      config.studentName = studentNameInput.value.trim() || "Caja 01";
+      config.webhookUrl = webhookUrlInput.value.trim();
+      config.autoPrintRawBT = autoPrintRawBtInput.checked;
+      localStorage.setItem(STORAGE_CONFIG, JSON.stringify(config));
+      updateScreen();
+      alert("Configuración guardada.");
+    });
+
+    // Web Bluetooth ESC/POS (para impresoras externas BLE)
+    const PRINTER_SERVICE_UUID = "000018f0-0000-1000-8000-00805f9b34fb";
+    const PRINTER_CHAR_UUID = "00002af1-0000-1000-8000-00805f9b34fb";
+
+    btConnectBtn.addEventListener("click", async () => {
+      if (!navigator.bluetooth) {
+        return alert("Web Bluetooth requiere Chrome en Android/PC bajo HTTPS o localhost.");
+      }
+      try {
+        const device = await navigator.bluetooth.requestDevice({
+          filters: [{ services: [PRINTER_SERVICE_UUID] }],
+          optionalServices: [PRINTER_SERVICE_UUID]
+        });
+        const server = await device.gatt.connect();
+        const service = await server.getPrimaryService(PRINTER_SERVICE_UUID);
+        btCharacteristic = await service.getCharacteristic(PRINTER_CHAR_UUID);
+        btConnectBtn.textContent = "BT Listo";
+        btConnectBtn.classList.add("connected");
+        statusBtIcon.classList.remove("bt-off");
+        statusBtIcon.classList.add("bt-on");
+      } catch (err) {
+        alert("No se pudo conectar la impresora: " + err.message);
+      }
+    });
+
+    async function sendEscPosBluetooth(sale) {
+      if (!btCharacteristic) return alert("Primero conecta la impresora térmica Bluetooth.");
+      if (!sale) return;
+      const payload = buildEscPosBytes(sale);
+      for (let i = 0; i < payload.length; i += 100) {
+        await btCharacteristic.writeValue(payload.slice(i, i + 100));
+      }
+    }
+
+    document.getElementById("printRawBtBtn").addEventListener("click", () => printViaRawBT(lastSale));
+    document.getElementById("printBtBtn").addEventListener("click", () => sendEscPosBluetooth(lastSale));
+    document.getElementById("printWebBtn").addEventListener("click", () => window.print());
+    document.getElementById("closeModalBtn").addEventListener("click", () => {
+      if (!isReprintModal) {
+        cents = "";
+        updateScreen();
+      }
+      modal.classList.remove("active");
+    });
+
+    updateScreen();
+  </script>
+</body>
+</html>
