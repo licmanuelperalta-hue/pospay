@@ -1,0 +1,16 @@
+{
+  "name": "POS Pay Terminal",
+  "short_name": "POS Pay",
+  "start_url": "/pospay/",
+  "scope": "/pospay/",
+  "display": "fullscreen",
+  "background_color": "#020617",
+  "theme_color": "#020617",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
