@@ -55,7 +55,6 @@
       }
     }
 
-    /* Barra de estado Android POS */
     .status-bar {
       background: #020617;
       color: #e2e8f0;
@@ -88,7 +87,6 @@
     }
     .battery-fill { height: 100%; width: 94%; background: var(--accent); border-radius: 1px; transition: width 0.3s ease; }
 
-    /* Contenido principal */
     .terminal-content {
       flex: 1;
       display: flex;
@@ -126,7 +124,6 @@
     .mini-btn.bt { background: var(--blue); border-color: var(--blue); }
     .mini-btn.connected { background: var(--accent-dark); border-color: var(--accent-dark); }
 
-    /* Pestañas */
     .tabs {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -152,7 +149,6 @@
     .view { display: none; flex: 1; flex-direction: column; }
     .view.active { display: flex; }
 
-    /* Vista 0: Protocolos */
     .protocol-header { text-align: center; margin-bottom: 12px; }
     .protocol-header h2 { font-size: 1.1rem; color: var(--text); }
     .protocol-header p { font-size: 0.76rem; color: var(--accent); margin-top: 3px; }
@@ -179,7 +175,6 @@
       border-radius: 999px; background: #064e3b; color: #6ee7b7;
     }
 
-    /* Vista 1: Terminal */
     .screen {
       background: var(--panel);
       border-radius: 14px;
@@ -233,7 +228,6 @@
     }
     .pay-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    /* Vista 2: Historial */
     .summary-card {
       background: var(--panel); border-radius: 14px; padding: 13px;
       display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;
@@ -259,7 +253,6 @@
     .sync-ok { background: #064e3b; color: #6ee7b7; }
     .sync-local { background: #451a03; color: #fcd34d; cursor: pointer; }
 
-    /* Vista 3: Config */
     .config-card { background: var(--panel); border-radius: 14px; padding: 15px; display: flex; flex-direction: column; gap: 12px; }
     .field label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
     .field input[type="text"],
@@ -284,7 +277,6 @@
     .save-btn { background: var(--blue); color: #fff; border: none; border-radius: 10px; padding: 11px; font-weight: 700; cursor: pointer; }
     .hint { font-size: 0.74rem; color: var(--muted); line-height: 1.45; }
 
-    /* Barra inferior Android */
     .android-navbar {
       background: #020617; border-top: 1px solid #1e293b;
       padding: 10px 36px; display: flex; justify-content: space-between; align-items: center;
@@ -295,7 +287,6 @@
     }
     .nav-hw-btn:active { color: #f8fafc; }
 
-    /* === MODAL DE FLUJO DE COBRO === */
     .modal {
       position: fixed;
       inset: 0;
@@ -331,7 +322,6 @@
     .flow-amount { font-size: 1.65rem; font-weight: 800; color: var(--accent); }
     .flow-sub { font-size: 0.78rem; color: var(--muted); }
 
-    /* Pantalla NIP */
     .pin-dots { display: flex; gap: 14px; margin: 8px 0; }
     .pin-dot {
       width: 16px; height: 16px; border-radius: 50%;
@@ -354,7 +344,6 @@
     }
     .pin-key:active { background: var(--key); }
 
-    /* Consola de conexión al servidor */
     .spinner {
       width: 44px; height: 44px;
       border: 4px solid #1e293b; border-top-color: var(--accent);
@@ -387,7 +376,6 @@
     .log-ok { color: #34d399; }
     .log-err { color: #f87171; }
 
-    /* Ticket y botones */
     .ticket {
       width: 100%;
       font-family: "Courier New", monospace;
@@ -436,7 +424,6 @@
 </head>
 <body>
   <div class="terminal-shell">
-    <!-- BARRA DE ESTADO ANDROID POS -->
     <div class="status-bar">
       <div class="status-left">
         <span id="statusClock">12:00</span>
@@ -462,7 +449,6 @@
       </div>
     </div>
 
-    <!-- CONTENIDO PRINCIPAL -->
     <main class="terminal-content">
       <header class="topbar">
         <div class="brand-title">
@@ -479,7 +465,6 @@
         <button class="tab-btn" data-tab="configView">Config</button>
       </nav>
 
-      <!-- VISTA 0: PROTOCOLOS -->
       <section id="protocolView" class="view active">
         <div class="protocol-header">
           <h2>Choose Protocol</h2>
@@ -524,7 +509,6 @@
         </div>
       </section>
 
-      <!-- VISTA 1: TERMINAL -->
       <section id="posView" class="view">
         <div class="screen">
           <div id="studentDisplay" class="student-tag">Operador: Caja 01</div>
@@ -557,7 +541,6 @@
         <button id="payBtn" class="pay-btn" disabled>Cobrar</button>
       </section>
 
-      <!-- VISTA 2: HISTORIAL -->
       <section id="historyView" class="view">
         <div class="summary-card">
           <div>
@@ -578,7 +561,6 @@
         <div id="historyList" class="history-list"></div>
       </section>
 
-      <!-- VISTA 3: CONFIGURACIÓN -->
       <section id="configView" class="view">
         <div class="config-card">
           <div class="field">
@@ -601,7 +583,6 @@
       </section>
     </main>
 
-    <!-- BARRA INFERIOR ANDROID -->
     <footer class="android-navbar">
       <button class="nav-hw-btn" id="hwBackBtn" title="Atrás (Protocolos)">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H19v-2z"/></svg>
@@ -615,11 +596,9 @@
     </footer>
   </div>
 
-  <!-- MODAL DE COBRO -->
   <div id="modal" class="modal">
     <div id="modalCard" class="modal-card">
 
-      <!-- PASO 1: CAPTURA DIRECTA DE NIP -->
       <div id="stepPin" class="flow-step">
         <div id="pinProtocolTag" class="flow-sub">Protocol 101.1</div>
         <div id="pinAmountTag" class="flow-amount">$0.00</div>
@@ -647,7 +626,6 @@
         </div>
       </div>
 
-      <!-- PASO 2: CONEXIÓN AL SERVIDOR -->
       <div id="stepServer" class="flow-step">
         <div class="spinner"></div>
         <h3 id="serverHeading">Conectando al servidor...</h3>
@@ -657,7 +635,6 @@
         <div id="serverLog" class="server-log"></div>
       </div>
 
-      <!-- PASO 3: RECHAZADA -->
       <div id="stepDeclined" class="flow-step">
         <div class="result-icon err">✕</div>
         <h3 style="color:#f87171;">Operación Rechazada</h3>
@@ -668,7 +645,6 @@
         </div>
       </div>
 
-      <!-- PASO 4: APROBADA Y TICKET -->
       <div id="stepTicket" class="flow-step">
         <h3 id="modalTitle" style="color:#059669;">Operación Aprobada</h3>
         <p id="modalStatus" style="font-size:0.78rem; color:#475569;"></p>
@@ -704,7 +680,6 @@
     };
     let salesHistory = JSON.parse(localStorage.getItem(STORAGE_HISTORY) || "[]");
 
-    // Sonidos tipo terminal POS (Web Audio API)
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     let audioCtx = null;
 
@@ -733,7 +708,6 @@
       setTimeout(() => playBeep(280, 0.25, "sawtooth"), 200);
     }
 
-    // Referencias DOM
     const amountDisplay = document.getElementById("amountDisplay");
     const studentDisplay = document.getElementById("studentDisplay");
     const payBtn = document.getElementById("payBtn");
@@ -749,7 +723,6 @@
     const webhookUrlInput = document.getElementById("webhookUrlInput");
     const autoPrintRawBtInput = document.getElementById("autoPrintRawBtInput");
 
-    // Reloj y batería
     function updateClock() {
       document.getElementById("statusClock").textContent = new Date().toLocaleTimeString("es-MX", {
         hour: "2-digit", minute: "2-digit", hour12: false
@@ -845,7 +818,6 @@
       ].join("\n");
     }
 
-    // Construye comandos ESC/POS para impresora térmica 58mm
     function buildEscPosBytes(sale) {
       const enc = new TextEncoder();
       const propina = Number(sale.propina || 0);
@@ -853,8 +825,8 @@
       const total = monto + propina;
 
       const parts = [
-        new Uint8Array([0x1B, 0x40]),             // Inicializar
-        new Uint8Array([0x1B, 0x61, 0x01]),       // Centrar
+        new Uint8Array([0x1B, 0x40]),
+        new Uint8Array([0x1B, 0x61, 0x01]),
         enc.encode(cleanAscii(
           "Corporativo Monarca\n" +
           "S/N\n" +
@@ -862,7 +834,7 @@
           "Corporativo Monarca\n" +
           "--------------------------------\n"
         )),
-        new Uint8Array([0x1B, 0x61, 0x00]),       // Alinear izquierda
+        new Uint8Array([0x1B, 0x61, 0x00]),
         enc.encode(cleanAscii(
           "VISA DEBITO ****3711\n" +
           "DEBITO/BANCOPPEL/VISA\n" +
@@ -872,18 +844,18 @@
           "AID: A0000000031010\n" +
           "--------------------------------\n"
         )),
-        new Uint8Array([0x1B, 0x61, 0x01]),       // Centrar
+        new Uint8Array([0x1B, 0x61, 0x01]),
         enc.encode(cleanAscii(`${sale.fecha}\n`)),
-        new Uint8Array([0x1B, 0x45, 0x01]),       // Negrita ON
+        new Uint8Array([0x1B, 0x45, 0x01]),
         enc.encode("APROBADA\n"),
-        new Uint8Array([0x1B, 0x45, 0x00]),       // Negrita OFF
+        new Uint8Array([0x1B, 0x45, 0x00]),
         enc.encode(cleanAscii(
           `Propina: ${propina.toFixed(2)}\n` +
           `Monto: ${monto.toFixed(2)}\n`
         )),
-        new Uint8Array([0x1B, 0x45, 0x01]),       // Negrita ON
+        new Uint8Array([0x1B, 0x45, 0x01]),
         enc.encode(cleanAscii(`Total: ${total.toFixed(2)} MXN\n`)),
-        new Uint8Array([0x1B, 0x45, 0x00]),       // Negrita OFF
+        new Uint8Array([0x1B, 0x45, 0x00]),
         enc.encode(cleanAscii(
           "--------------------------------\n" +
           "AUTORIZADO CON FIRMA ELECTRONICA\n" +
@@ -892,7 +864,7 @@
           "Afiliacion: 8893206\n" +
           "ORIGINAL - NEGOCIO\n\n\n\n"
         )),
-        new Uint8Array([0x1D, 0x56, 0x42, 0x00])  // Corte / avance
+        new Uint8Array([0x1D, 0x56, 0x42, 0x00])
       ];
 
       const totalLen = parts.reduce((sum, arr) => sum + arr.length, 0);
@@ -911,7 +883,6 @@
       return btoa(binary);
     }
 
-    // Disparo directo a impresora interna vía RawBT
     function printViaRawBT(sale) {
       if (!sale) return;
       const bytes = buildEscPosBytes(sale);
@@ -919,7 +890,6 @@
       window.location.href = `rawbt:base64,${b64}`;
     }
 
-    // Navegación
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.addEventListener("click", () => { playBeep(1400, 0.03); switchTab(btn.dataset.tab); });
     });
@@ -935,7 +905,6 @@
       switchTab("posView");
     });
 
-    // Teclado principal
     document.getElementById("keypad").addEventListener("click", (e) => {
       const btn = e.target.closest("button");
       if (!btn) return;
@@ -955,7 +924,6 @@
       });
     }
 
-    // Cobrar -> manda directo a digitar el NIP
     payBtn.addEventListener("click", () => {
       isReprintModal = false;
       playBeep(1900, 0.06);
@@ -967,7 +935,6 @@
       showFlowStep("stepPin");
     });
 
-    // Teclado de NIP
     document.getElementById("pinPad").addEventListener("click", (e) => {
       const btn = e.target.closest("button");
       if (!btn) return;
@@ -995,7 +962,6 @@
 
     const sleep = (ms) => new Promise(res => setTimeout(res, ms));
 
-    // Proceso de conexión con servidor host
     async function runServerProcess(pinCode) {
       showFlowStep("stepServer");
       const logBox = document.getElementById("serverLog");
@@ -1047,7 +1013,6 @@
       playSuccessSound();
       await sleep(600);
 
-      // Registrar venta con formato Corporativo Monarca
       const sale = {
         folio: String(Math.floor(100000000 + Math.random() * 900000000)),
         authCode,
@@ -1070,7 +1035,6 @@
       ticketPreview.textContent = lastTicketText;
       showFlowStep("stepTicket", true);
 
-      // Disparo automático a la impresora térmica interna vía RawBT
       if (config.autoPrintRawBT) {
         modalStatus.textContent = "Imprimiendo ticket en terminal...";
         printViaRawBT(sale);
@@ -1098,7 +1062,6 @@
       modal.classList.remove("active");
     });
 
-    // Envío a Google Sheets
     async function syncSaleToSheets(sale) {
       if (!config.webhookUrl) return false;
       try {
@@ -1115,7 +1078,6 @@
       }
     }
 
-    // Historial
     function renderHistory() {
       const list = document.getElementById("historyList");
       const total = salesHistory.reduce((acc, s) => acc + Number(s.montoNumero || 0), 0);
@@ -1198,7 +1160,6 @@
       });
     }
 
-    // Exportar CSV
     document.getElementById("exportCsvBtn").addEventListener("click", () => {
       if (!salesHistory.length) return alert("No hay ventas para exportar.");
       const rows = [
@@ -1217,7 +1178,6 @@
       URL.revokeObjectURL(url);
     });
 
-    // Limpiar historial
     document.getElementById("clearHistoryBtn").addEventListener("click", () => {
       if (!confirm("¿Borrar el historial guardado en este dispositivo?")) return;
       salesHistory = [];
@@ -1225,7 +1185,6 @@
       renderHistory();
     });
 
-    // Configuración
     studentNameInput.value = config.studentName;
     webhookUrlInput.value = config.webhookUrl;
     autoPrintRawBtInput.checked = Boolean(config.autoPrintRawBT);
@@ -1239,7 +1198,6 @@
       alert("Configuración guardada.");
     });
 
-    // Web Bluetooth ESC/POS (para impresoras externas BLE)
     const PRINTER_SERVICE_UUID = "000018f0-0000-1000-8000-00805f9b34fb";
     const PRINTER_CHAR_UUID = "00002af1-0000-1000-8000-00805f9b34fb";
 
