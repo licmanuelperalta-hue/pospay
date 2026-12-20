@@ -6,7 +6,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#020617">
-  <title>POS Terminal Web v8</title>
+  <title>POS Terminal Web v8.1</title>
   <link rel="manifest" href="manifest.json">
   <style>
     :root {
@@ -322,6 +322,60 @@
     .flow-amount { font-size: 1.65rem; font-weight: 800; color: var(--accent); }
     .flow-sub { font-size: 0.78rem; color: var(--muted); }
 
+    /* Paso de captura de tarjeta */
+    .chip-group {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .chip-group.two-col {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .chip-btn {
+      background: var(--panel);
+      color: var(--muted);
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 10px 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chip-btn.active {
+      background: #064e3b;
+      color: #6ee7b7;
+      border-color: var(--accent);
+    }
+    .card-input-wrap {
+      width: 100%;
+      text-align: left;
+      margin-top: 2px;
+    }
+    .card-input-wrap label {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+    .card-last4-input {
+      width: 100%;
+      background: #020617;
+      color: var(--text);
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 11px;
+      font-size: 1.35rem;
+      font-weight: 800;
+      text-align: center;
+      letter-spacing: 0.35em;
+    }
+    .card-last4-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
     .pin-dots { display: flex; gap: 14px; margin: 8px 0; }
     .pin-dot {
       width: 16px; height: 16px; border-radius: 50%;
@@ -397,6 +451,7 @@
       width: 100%; border: none; border-radius: 10px;
       padding: 10px; font-weight: 700; cursor: pointer; font-size: 0.85rem;
     }
+    .btn-action:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-primary { background: var(--accent); color: #022c22; }
     .btn-rawbt { background: var(--accent-dark); color: #fff; }
     .btn-bt-print { background: var(--blue); color: #fff; }
@@ -599,11 +654,40 @@
   <div id="modal" class="modal">
     <div id="modalCard" class="modal-card">
 
+      <!-- PASO 0: DATOS DE LA TARJETA -->
+      <div id="stepCard" class="flow-step">
+        <div id="cardProtocolTag" class="flow-sub">Protocol 101.1</div>
+        <div id="cardAmountTag" class="flow-amount">$0.00</div>
+        <h3>Datos de la tarjeta</h3>
+
+        <div class="chip-group" id="brandChips">
+          <button type="button" class="chip-btn active" data-brand="VISA">VISA</button>
+          <button type="button" class="chip-btn" data-brand="MASTERCARD">MASTERCARD</button>
+          <button type="button" class="chip-btn" data-brand="AMEX">AMEX</button>
+        </div>
+
+        <div class="chip-group two-col" id="typeChips">
+          <button type="button" class="chip-btn active" data-type="DEBITO">DÉBITO</button>
+          <button type="button" class="chip-btn" data-type="CREDITO">CRÉDITO</button>
+        </div>
+
+        <div class="card-input-wrap">
+          <label for="cardLast4Input">Últimos 4 dígitos de la tarjeta</label>
+          <input id="cardLast4Input" class="card-last4-input" type="text" inputmode="numeric" maxlength="4" placeholder="3711" autocomplete="off">
+        </div>
+
+        <div class="modal-actions">
+          <button id="continueToPinBtn" class="btn-action btn-primary" disabled>Continuar al NIP</button>
+          <button id="cancelCardBtn" class="btn-action btn-cancel">Cancelar</button>
+        </div>
+      </div>
+
+      <!-- PASO 1: CAPTURA DE NIP -->
       <div id="stepPin" class="flow-step">
         <div id="pinProtocolTag" class="flow-sub">Protocol 101.1</div>
         <div id="pinAmountTag" class="flow-amount">$0.00</div>
         <h3>Ingrese su NIP</h3>
-        <p class="flow-sub">Tarjeta: VISA **** 3711 · 4 dígitos</p>
+        <p id="pinCardSummary" class="flow-sub">Tarjeta: VISA DEBITO **** 3711 · 4 dígitos</p>
         <div class="pin-dots" id="pinDots">
           <span class="pin-dot"></span>
           <span class="pin-dot"></span>
@@ -626,6 +710,7 @@
         </div>
       </div>
 
+      <!-- PASO 2: CONEXIÓN AL SERVIDOR -->
       <div id="stepServer" class="flow-step">
         <div class="spinner"></div>
         <h3 id="serverHeading">Conectando al servidor...</h3>
@@ -635,6 +720,7 @@
         <div id="serverLog" class="server-log"></div>
       </div>
 
+      <!-- PASO 3: RECHAZADA -->
       <div id="stepDeclined" class="flow-step">
         <div class="result-icon err">✕</div>
         <h3 style="color:#f87171;">Operación Rechazada</h3>
@@ -645,6 +731,7 @@
         </div>
       </div>
 
+      <!-- PASO 4: APROBADA Y TICKET -->
       <div id="stepTicket" class="flow-step">
         <h3 id="modalTitle" style="color:#059669;">Operación Aprobada</h3>
         <p id="modalStatus" style="font-size:0.78rem; color:#475569;"></p>
@@ -666,6 +753,7 @@
 
     let cents = "";
     let currentPin = "";
+    let currentCard = { brand: "VISA", type: "DEBITO", last4: "3711" };
     let lastSale = null;
     let lastTicketText = "";
     let btCharacteristic = null;
@@ -722,6 +810,9 @@
     const studentNameInput = document.getElementById("studentNameInput");
     const webhookUrlInput = document.getElementById("webhookUrlInput");
     const autoPrintRawBtInput = document.getElementById("autoPrintRawBtInput");
+    const cardLast4Input = document.getElementById("cardLast4Input");
+    const continueToPinBtn = document.getElementById("continueToPinBtn");
+    const pinCardSummary = document.getElementById("pinCardSummary");
 
     function updateClock() {
       document.getElementById("statusClock").textContent = new Date().toLocaleTimeString("es-MX", {
@@ -789,6 +880,9 @@
       const propina = Number(sale.propina || 0);
       const monto = Number(sale.montoNumero || 0);
       const total = monto + propina;
+      const brand = sale.cardBrand || "VISA";
+      const type = sale.cardType || "DEBITO";
+      const last4 = sale.cardLast4 || "3711";
 
       return [
         "       Corporativo Monarca",
@@ -796,8 +890,8 @@
         "            , México",
         "       Corporativo Monarca",
         "--------------------------------",
-        "VISA DEBITO ****3711",
-        "DEBITO/BANCOPPEL/VISA",
+        `${brand} ${type} ****${last4}`,
+        `${type}/BANCOPPEL/${brand}`,
         `Autorizacion: ${sale.authCode || "203644"}`,
         `Transaccion: ${sale.folio}`,
         `ARQC: ${sale.arqc || "************7B70"}`,
@@ -823,6 +917,9 @@
       const propina = Number(sale.propina || 0);
       const monto = Number(sale.montoNumero || 0);
       const total = monto + propina;
+      const brand = sale.cardBrand || "VISA";
+      const type = sale.cardType || "DEBITO";
+      const last4 = sale.cardLast4 || "3711";
 
       const parts = [
         new Uint8Array([0x1B, 0x40]),
@@ -836,8 +933,8 @@
         )),
         new Uint8Array([0x1B, 0x61, 0x00]),
         enc.encode(cleanAscii(
-          "VISA DEBITO ****3711\n" +
-          "DEBITO/BANCOPPEL/VISA\n" +
+          `${brand} ${type} ****${last4}\n` +
+          `${type}/BANCOPPEL/${brand}\n` +
           `Autorizacion: ${sale.authCode || "203644"}\n` +
           `Transaccion: ${sale.folio}\n` +
           `ARQC: ${sale.arqc || "************7B70"}\n` +
@@ -918,22 +1015,64 @@
       updateScreen();
     });
 
+    // Selección de marca, tipo y últimos 4 dígitos
+    document.getElementById("brandChips").addEventListener("click", (e) => {
+      const btn = e.target.closest(".chip-btn");
+      if (!btn) return;
+      playBeep(1500, 0.03);
+      currentCard.brand = btn.dataset.brand;
+      document.querySelectorAll("#brandChips .chip-btn").forEach(b => b.classList.toggle("active", b === btn));
+    });
+
+    document.getElementById("typeChips").addEventListener("click", (e) => {
+      const btn = e.target.closest(".chip-btn");
+      if (!btn) return;
+      playBeep(1500, 0.03);
+      currentCard.type = btn.dataset.type;
+      document.querySelectorAll("#typeChips .chip-btn").forEach(b => b.classList.toggle("active", b === btn));
+    });
+
+    cardLast4Input.addEventListener("input", () => {
+      cardLast4Input.value = cardLast4Input.value.replace(/\D/g, "").slice(0, 4);
+      continueToPinBtn.disabled = cardLast4Input.value.length !== 4;
+    });
+
+    // Cobrar -> primero pide marca y últimos 4 dígitos
+    payBtn.addEventListener("click", () => {
+      isReprintModal = false;
+      playBeep(1900, 0.06);
+      const amountNum = parseInt(cents || "0", 10) / 100;
+      document.getElementById("cardProtocolTag").textContent = payMode.value;
+      document.getElementById("cardAmountTag").textContent = formatCurrency(amountNum);
+      cardLast4Input.value = "";
+      continueToPinBtn.disabled = true;
+      showFlowStep("stepCard");
+      setTimeout(() => cardLast4Input.focus(), 100);
+    });
+
+    continueToPinBtn.addEventListener("click", () => {
+      if (cardLast4Input.value.length !== 4) return;
+      playBeep(1800, 0.05);
+      currentCard.last4 = cardLast4Input.value;
+      const amountNum = parseInt(cents || "0", 10) / 100;
+      document.getElementById("pinProtocolTag").textContent = payMode.value;
+      document.getElementById("pinAmountTag").textContent = formatCurrency(amountNum);
+      pinCardSummary.textContent = `Tarjeta: ${currentCard.brand} ${currentCard.type} **** ${currentCard.last4} · 4 dígitos`;
+      currentPin = "";
+      updatePinDots();
+      showFlowStep("stepPin");
+    });
+
+    document.getElementById("cancelCardBtn").addEventListener("click", () => {
+      playBeep(900, 0.05);
+      modal.classList.remove("active");
+    });
+
     function updatePinDots() {
       document.querySelectorAll("#pinDots .pin-dot").forEach((dot, i) => {
         dot.classList.toggle("filled", i < currentPin.length);
       });
     }
-
-    payBtn.addEventListener("click", () => {
-      isReprintModal = false;
-      playBeep(1900, 0.06);
-      const amountNum = parseInt(cents || "0", 10) / 100;
-      document.getElementById("pinProtocolTag").textContent = payMode.value;
-      document.getElementById("pinAmountTag").textContent = formatCurrency(amountNum);
-      currentPin = "";
-      updatePinDots();
-      showFlowStep("stepPin");
-    });
 
     document.getElementById("pinPad").addEventListener("click", (e) => {
       const btn = e.target.closest("button");
@@ -977,7 +1116,7 @@
       const isDeclined = pinCode === "0000";
 
       const steps = [
-        { pct: "22%", head: "Leyendo chip EMV...", text: `> AID A0000000031010 (${payMode.value})`, delay: 450 },
+        { pct: "22%", head: "Leyendo chip EMV...", text: `> ${currentCard.brand} ****${currentCard.last4} (${payMode.value})`, delay: 450 },
         { pct: "42%", head: "Cifrando transacción...", text: `> ARQC: ${arqc}`, delay: 500 },
         { pct: "62%", head: "Conectando al servidor...", text: "> Handshake TLS 1.3 con host.pos-net:443...", delay: 650 },
         { pct: "80%", head: "Enviando solicitud...", text: "> TX ISO 8583 [MTI 0200] · PIN Block cifrado", delay: 650 },
@@ -1020,6 +1159,9 @@
         fecha: formatTicketDate(),
         alumno: config.studentName,
         metodo: payMode.value,
+        cardBrand: currentCard.brand,
+        cardType: currentCard.type,
+        cardLast4: currentCard.last4,
         montoNumero: parseInt(cents || "0", 10) / 100,
         propina: 0,
         estado: "APROBADA",
@@ -1107,13 +1249,13 @@
 
         const title = document.createElement("div");
         title.className = "sale-title";
-        title.textContent = `${sale.folio} · ${sale.metodo}`;
+        title.textContent = `${sale.folio} · ${sale.cardBrand || "VISA"} ****${sale.cardLast4 || "3711"}`;
 
         const dateLine = document.createElement("div");
         dateLine.textContent = `${sale.fecha} · AUTH ${sale.authCode || "------"}`;
 
         const studentLine = document.createElement("div");
-        studentLine.textContent = sale.alumno;
+        studentLine.textContent = `${sale.alumno} · ${sale.metodo}`;
 
         meta.appendChild(title);
         meta.appendChild(dateLine);
@@ -1163,10 +1305,11 @@
     document.getElementById("exportCsvBtn").addEventListener("click", () => {
       if (!salesHistory.length) return alert("No hay ventas para exportar.");
       const rows = [
-        ["Fecha", "Operador", "Transaccion", "AuthCode", "Protocolo", "Monto", "Estado", "Sincronizado"],
+        ["Fecha", "Operador", "Transaccion", "AuthCode", "Tarjeta", "Protocolo", "Monto", "Estado", "Sincronizado"],
         ...salesHistory.map(s => [
-          `"${s.fecha}"`, `"${s.alumno}"`, s.folio, s.authCode || "", `"${s.metodo}"`,
-          s.montoNumero.toFixed(2), `"${s.estado}"`, s.synced ? "SI" : "NO"
+          `"${s.fecha}"`, `"${s.alumno}"`, s.folio, s.authCode || "",
+          `"${s.cardBrand || "VISA"} ${s.cardType || "DEBITO"} ****${s.cardLast4 || "3711"}"`,
+          `"${s.metodo}"`, s.montoNumero.toFixed(2), `"${s.estado}"`, s.synced ? "SI" : "NO"
         ])
       ];
       const blob = new Blob([rows.map(r => r.join(",")).join("\n")], { type: "text/csv;charset=utf-8;" });
