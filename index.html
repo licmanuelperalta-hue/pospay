@@ -6,38 +6,29 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#020617">
-  <title>POS Terminal Web v8.1</title>
+  <title>POS Terminal Web v8.2</title>
   <link rel="manifest" href="manifest.json">
   <style>
-    :root {
-      --bg: #0f172a;
-      --panel: #1e293b;
-      --key: #334155;
-      --key-active: #475569;
-      --accent: #10b981;
-      --accent-dark: #059669;
-      --blue: #2563eb;
-      --danger: #ef4444;
-      --text: #f8fafc;
-      --muted: #94a3b8;
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+
+    html, body {
+      height: 100%;
+      background: #020617;
+      color: #f8fafc;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-
     body {
-      background: radial-gradient(circle at top, #1e293b 0%, #020617 70%);
-      color: var(--text);
       display: flex;
       justify-content: center;
       align-items: center;
-      min-height: 100dvh;
+      min-height: 100vh;
     }
 
     .terminal-shell {
       width: 100%;
       max-width: 420px;
-      min-height: 100dvh;
-      background: var(--bg);
+      min-height: 100vh;
+      background: #0f172a;
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -51,7 +42,7 @@
         max-height: 860px;
         border-radius: 28px;
         border: 8px solid #111827;
-        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7), inset 0 0 0 1px #334155;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
       }
     }
 
@@ -62,30 +53,21 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.74rem;
+      font-size: 12px;
       font-weight: 600;
-      user-select: none;
       border-bottom: 1px solid #1e293b;
     }
 
-    .status-left { display: flex; align-items: center; gap: 8px; }
-    .carrier-tag { font-size: 0.68rem; color: #94a3b8; letter-spacing: 0.03em; }
-    .status-icons { display: flex; align-items: center; gap: 7px; }
-    .status-icon { width: 14px; height: 14px; fill: currentColor; opacity: 0.9; }
-    .status-icon.bt-off { opacity: 0.3; }
-    .status-icon.bt-on { color: #38bdf8; opacity: 1; }
-
-    .battery-wrap { display: flex; align-items: center; gap: 4px; font-size: 0.7rem; }
+    .status-left { display: flex; align-items: center; }
+    .carrier-tag { font-size: 11px; color: #94a3b8; margin-left: 8px; }
+    .status-icons { display: flex; align-items: center; }
+    .battery-wrap { display: flex; align-items: center; font-size: 11px; margin-left: 8px; }
     .battery-body {
       width: 20px; height: 10px;
-      border: 1.5px solid #e2e8f0; border-radius: 2.5px;
-      padding: 1px; position: relative; display: flex; align-items: center;
+      border: 1px solid #e2e8f0; border-radius: 2px;
+      padding: 1px; margin-left: 4px;
     }
-    .battery-body::after {
-      content: ""; position: absolute; right: -3.5px;
-      width: 2px; height: 5px; background: #e2e8f0; border-radius: 0 1px 1px 0;
-    }
-    .battery-fill { height: 100%; width: 94%; background: var(--accent); border-radius: 1px; transition: width 0.3s ease; }
+    .battery-fill { height: 100%; width: 94%; background: #10b981; }
 
     .terminal-content {
       flex: 1;
@@ -99,35 +81,32 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 6px;
       padding-bottom: 10px;
-      border-bottom: 1px solid var(--panel);
+      border-bottom: 1px solid #1e293b;
     }
 
-    .brand-title { display: flex; align-items: center; gap: 8px; }
+    .brand-title { display: flex; align-items: center; }
     .dot-live {
       width: 8px; height: 8px; border-radius: 50%;
-      background: var(--accent); box-shadow: 0 0 8px var(--accent);
+      background: #10b981; margin-right: 8px;
     }
-    .badge { font-weight: 800; font-size: 0.85rem; letter-spacing: 0.04em; }
+    .badge { font-weight: 800; font-size: 14px; }
 
     .mini-btn {
-      background: var(--panel);
-      color: var(--text);
+      background: #1e293b;
+      color: #f8fafc;
       border: 1px solid #334155;
       padding: 6px 10px;
       border-radius: 8px;
-      font-size: 0.74rem;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
     }
-    .mini-btn.bt { background: var(--blue); border-color: var(--blue); }
-    .mini-btn.connected { background: var(--accent-dark); border-color: var(--accent-dark); }
+    .mini-btn.bt { background: #2563eb; border-color: #2563eb; }
+    .mini-btn.connected { background: #059669; border-color: #059669; }
 
     .tabs {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 4px;
+      display: flex;
       margin: 10px 0 12px;
       background: #020617;
       padding: 4px;
@@ -135,147 +114,150 @@
     }
 
     .tab-btn {
+      flex: 1;
       background: transparent;
-      color: var(--muted);
+      color: #94a3b8;
       border: none;
       padding: 8px 4px;
       border-radius: 8px;
-      font-size: 0.75rem;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
     }
-    .tab-btn.active { background: var(--panel); color: var(--text); }
+    .tab-btn.active { background: #1e293b; color: #f8fafc; }
 
     .view { display: none; flex: 1; flex-direction: column; }
     .view.active { display: flex; }
 
     .protocol-header { text-align: center; margin-bottom: 12px; }
-    .protocol-header h2 { font-size: 1.1rem; color: var(--text); }
-    .protocol-header p { font-size: 0.76rem; color: var(--accent); margin-top: 3px; }
-    .protocol-list { display: flex; flex-direction: column; gap: 9px; }
+    .protocol-header h2 { font-size: 18px; color: #f8fafc; }
+    .protocol-header p { font-size: 12px; color: #10b981; margin-top: 3px; }
 
     .protocol-card {
-      background: var(--panel);
+      width: 100%;
+      background: #1e293b;
       border: 1px solid #334155;
-      color: var(--text);
+      color: #f8fafc;
       border-radius: 12px;
       padding: 14px 15px;
+      margin-bottom: 9px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       cursor: pointer;
       text-align: left;
-      transition: border-color 0.15s, transform 0.1s;
     }
-    .protocol-card:active { transform: scale(0.98); border-color: var(--accent); }
-    .protocol-name { font-size: 0.98rem; font-weight: 700; }
-    .protocol-sub { font-size: 0.73rem; color: var(--muted); margin-top: 2px; }
+    .protocol-name { font-size: 16px; font-weight: 700; }
+    .protocol-sub { font-size: 12px; color: #94a3b8; margin-top: 2px; }
     .protocol-status {
-      font-size: 0.66rem; font-weight: 700; padding: 4px 8px;
-      border-radius: 999px; background: #064e3b; color: #6ee7b7;
+      font-size: 11px; font-weight: 700; padding: 4px 8px;
+      border-radius: 12px; background: #064e3b; color: #6ee7b7;
     }
 
     .screen {
-      background: var(--panel);
+      background: #1e293b;
       border-radius: 14px;
       padding: 14px;
       margin-bottom: 12px;
       text-align: right;
     }
 
-    .student-tag { text-align: left; font-size: 0.74rem; color: var(--muted); margin-bottom: 8px; }
+    .student-tag { text-align: left; font-size: 12px; color: #94a3b8; margin-bottom: 8px; }
     .mode-select {
-      width: 100%; background: var(--bg); color: var(--text);
+      width: 100%; background: #0f172a; color: #f8fafc;
       border: 1px solid #334155; border-radius: 8px;
-      padding: 8px 10px; margin-bottom: 10px; font-size: 0.85rem;
+      padding: 8px 10px; margin-bottom: 10px; font-size: 14px;
     }
-    .amount-label { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; }
-    .amount { font-size: 2.35rem; font-weight: 700; letter-spacing: -0.02em; margin-top: 3px; word-break: break-all; }
+    .amount-label { color: #94a3b8; font-size: 12px; text-transform: uppercase; }
+    .amount { font-size: 36px; font-weight: 700; margin-top: 3px; word-break: break-all; }
 
     .keypad {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 9px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
       margin-bottom: 12px;
     }
 
     .key {
-      background: var(--key);
-      color: var(--text);
+      width: 31.5%;
+      margin-bottom: 9px;
+      background: #334155;
+      color: #f8fafc;
       border: none;
       border-radius: 12px;
       padding: 15px 0;
-      font-size: 1.3rem;
+      font-size: 20px;
       font-weight: 600;
       cursor: pointer;
-      touch-action: manipulation;
     }
-    .key:active { background: var(--key-active); transform: scale(0.98); }
+    .key:active { background: #475569; }
     .key.clear { background: #7f1d1d; color: #fecaca; }
 
     .pay-btn {
       margin-top: auto;
       width: 100%;
-      background: var(--accent);
+      background: #10b981;
       color: #022c22;
       border: none;
       border-radius: 12px;
       padding: 14px;
-      font-size: 1.05rem;
+      font-size: 16px;
       font-weight: 800;
       cursor: pointer;
       text-transform: uppercase;
     }
-    .pay-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .pay-btn:disabled { opacity: 0.45; }
 
     .summary-card {
-      background: var(--panel); border-radius: 14px; padding: 13px;
+      background: #1e293b; border-radius: 14px; padding: 13px;
       display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;
     }
-    .summary-total { font-size: 1.45rem; font-weight: 800; color: var(--accent); }
-    .summary-sub { font-size: 0.76rem; color: var(--muted); }
-    .history-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
-    .history-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+    .summary-total { font-size: 22px; font-weight: 800; color: #10b981; }
+    .summary-sub { font-size: 12px; color: #94a3b8; }
+    .history-actions { display: flex; justify-content: space-between; margin-bottom: 10px; }
+    .history-actions button { width: 48.5%; }
+    .history-list { flex: 1; overflow-y: auto; }
 
     .sale-item {
-      background: var(--panel); border-radius: 12px; padding: 11px;
-      display: flex; justify-content: space-between; align-items: center; gap: 10px; cursor: pointer;
+      background: #1e293b; border-radius: 12px; padding: 11px; margin-bottom: 8px;
+      display: flex; justify-content: space-between; align-items: center; cursor: pointer;
     }
-    .sale-meta { font-size: 0.76rem; color: var(--muted); line-height: 1.4; }
-    .sale-title { color: var(--text); font-size: 0.86rem; font-weight: 700; }
+    .sale-meta { font-size: 12px; color: #94a3b8; line-height: 1.4; }
+    .sale-title { color: #f8fafc; font-size: 13px; font-weight: 700; }
     .sale-right { text-align: right; }
-    .sale-amount { font-weight: 800; font-size: 0.98rem; color: var(--accent); }
+    .sale-amount { font-weight: 800; font-size: 15px; color: #10b981; }
 
     .sync-pill {
       display: inline-block; margin-top: 4px; padding: 2px 7px;
-      border-radius: 999px; font-size: 0.66rem; font-weight: 700;
+      border-radius: 10px; font-size: 10px; font-weight: 700;
     }
     .sync-ok { background: #064e3b; color: #6ee7b7; }
-    .sync-local { background: #451a03; color: #fcd34d; cursor: pointer; }
+    .sync-local { background: #451a03; color: #fcd34d; }
 
-    .config-card { background: var(--panel); border-radius: 14px; padding: 15px; display: flex; flex-direction: column; gap: 12px; }
-    .field label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+    .config-card { background: #1e293b; border-radius: 14px; padding: 15px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; color: #94a3b8; margin-bottom: 5px; font-weight: 600; }
     .field input[type="text"],
     .field input[type="url"] {
-      width: 100%; background: var(--bg); color: var(--text);
-      border: 1px solid #334155; border-radius: 8px; padding: 10px; font-size: 0.86rem;
+      width: 100%; background: #0f172a; color: #f8fafc;
+      border: 1px solid #334155; border-radius: 8px; padding: 10px; font-size: 14px;
     }
 
     .toggle-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      background: var(--bg);
+      background: #0f172a;
       border: 1px solid #334155;
       border-radius: 10px;
       padding: 10px 12px;
-      font-size: 0.82rem;
+      font-size: 13px;
+      margin-bottom: 12px;
     }
-    .toggle-row input { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
+    .toggle-row input { width: 18px; height: 18px; }
 
-    .save-btn { background: var(--blue); color: #fff; border: none; border-radius: 10px; padding: 11px; font-weight: 700; cursor: pointer; }
-    .hint { font-size: 0.74rem; color: var(--muted); line-height: 1.45; }
+    .save-btn { width: 100%; background: #2563eb; color: #fff; border: none; border-radius: 10px; padding: 11px; font-weight: 700; cursor: pointer; margin-bottom: 10px; }
+    .hint { font-size: 12px; color: #94a3b8; line-height: 1.45; }
 
     .android-navbar {
       background: #020617; border-top: 1px solid #1e293b;
@@ -283,13 +265,12 @@
     }
     .nav-hw-btn {
       background: transparent; border: none; color: #94a3b8;
-      cursor: pointer; padding: 4px 12px; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; padding: 4px 12px; font-size: 18px;
     }
-    .nav-hw-btn:active { color: #f8fafc; }
 
     .modal {
       position: fixed;
-      inset: 0;
+      top: 0; left: 0; right: 0; bottom: 0;
       background: rgba(2, 6, 23, 0.92);
       display: none;
       align-items: center;
@@ -301,7 +282,7 @@
 
     .modal-card {
       background: #0f172a;
-      color: var(--text);
+      color: #f8fafc;
       border: 1px solid #334155;
       width: 100%;
       max-width: 350px;
@@ -311,108 +292,82 @@
     }
 
     .modal-card.light {
-      background: #fff;
+      background: #ffffff;
       color: #0f172a;
       border: none;
     }
 
-    .flow-step { display: none; flex-direction: column; align-items: center; gap: 10px; }
+    .flow-step { display: none; flex-direction: column; align-items: center; }
     .flow-step.active { display: flex; }
 
-    .flow-amount { font-size: 1.65rem; font-weight: 800; color: var(--accent); }
-    .flow-sub { font-size: 0.78rem; color: var(--muted); }
+    .flow-amount { font-size: 26px; font-weight: 800; color: #10b981; margin: 6px 0; }
+    .flow-sub { font-size: 12px; color: #94a3b8; margin-bottom: 8px; }
 
-    /* Paso de captura de tarjeta */
     .chip-group {
       width: 100%;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-    }
-    .chip-group.two-col {
-      grid-template-columns: repeat(2, 1fr);
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
     }
     .chip-btn {
-      background: var(--panel);
-      color: var(--muted);
+      flex: 1;
+      margin: 0 3px;
+      background: #1e293b;
+      color: #94a3b8;
       border: 1px solid #334155;
       border-radius: 10px;
-      padding: 10px 6px;
-      font-size: 0.78rem;
+      padding: 10px 4px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
     }
     .chip-btn.active {
       background: #064e3b;
       color: #6ee7b7;
-      border-color: var(--accent);
+      border-color: #10b981;
     }
-    .card-input-wrap {
-      width: 100%;
-      text-align: left;
-      margin-top: 2px;
-    }
-    .card-input-wrap label {
-      display: block;
-      font-size: 0.75rem;
-      color: var(--muted);
-      margin-bottom: 5px;
-      font-weight: 600;
-    }
+
+    .card-input-wrap { width: 100%; text-align: left; margin: 6px 0 10px; }
+    .card-input-wrap label { display: block; font-size: 12px; color: #94a3b8; margin-bottom: 5px; font-weight: 600; }
     .card-last4-input {
       width: 100%;
       background: #020617;
-      color: var(--text);
+      color: #f8fafc;
       border: 1px solid #334155;
       border-radius: 10px;
       padding: 11px;
-      font-size: 1.35rem;
+      font-size: 22px;
       font-weight: 800;
       text-align: center;
-      letter-spacing: 0.35em;
-    }
-    .card-last4-input:focus {
-      outline: none;
-      border-color: var(--accent);
+      letter-spacing: 6px;
     }
 
-    .pin-dots { display: flex; gap: 14px; margin: 8px 0; }
+    .pin-dots { display: flex; justify-content: center; margin: 10px 0; }
     .pin-dot {
       width: 16px; height: 16px; border-radius: 50%;
-      border: 2px solid #475569; background: transparent;
-      transition: background 0.12s, border-color 0.12s;
+      border: 2px solid #475569; margin: 0 7px;
     }
-    .pin-dot.filled { background: var(--accent); border-color: var(--accent); }
+    .pin-dot.filled { background: #10b981; border-color: #10b981; }
 
     .pin-pad {
       width: 100%;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-top: 4px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      margin-top: 6px;
     }
     .pin-key {
-      background: var(--panel); color: var(--text); border: 1px solid #334155;
-      border-radius: 10px; padding: 13px 0; font-size: 1.2rem; font-weight: 700; cursor: pointer;
-      touch-action: manipulation;
+      width: 31%;
+      margin-bottom: 8px;
+      background: #1e293b; color: #f8fafc; border: 1px solid #334155;
+      border-radius: 10px; padding: 13px 0; font-size: 18px; font-weight: 700; cursor: pointer;
     }
-    .pin-key:active { background: var(--key); }
-
-    .spinner {
-      width: 44px; height: 44px;
-      border: 4px solid #1e293b; border-top-color: var(--accent);
-      border-radius: 50%; animation: spin 0.8s linear infinite;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
 
     .progress-track {
       width: 100%; height: 6px; background: #1e293b;
-      border-radius: 999px; overflow: hidden;
+      border-radius: 6px; overflow: hidden; margin: 10px 0;
     }
-    .progress-bar {
-      height: 100%; width: 0%; background: var(--accent);
-      transition: width 0.35s ease;
-    }
+    .progress-bar { height: 100%; width: 0%; background: #10b981; }
 
     .server-log {
       width: 100%;
@@ -420,11 +375,11 @@
       border: 1px solid #1e293b;
       border-radius: 10px;
       padding: 10px;
-      font-family: "Courier New", monospace;
-      font-size: 0.71rem;
+      font-family: monospace;
+      font-size: 11px;
       color: #38bdf8;
       text-align: left;
-      min-height: 112px;
+      min-height: 110px;
       line-height: 1.5;
     }
     .log-ok { color: #34d399; }
@@ -432,39 +387,38 @@
 
     .ticket {
       width: 100%;
-      font-family: "Courier New", monospace;
-      font-size: 0.77rem;
+      font-family: monospace;
+      font-size: 12px;
       text-align: left;
       background: #f8fafc;
       color: #0f172a;
       border: 1px dashed #94a3b8;
-      padding: 11px;
-      margin: 4px 0;
+      padding: 10px;
+      margin: 8px 0;
       white-space: pre-wrap;
-      line-height: 1.38;
-      max-height: 250px;
+      line-height: 1.35;
+      max-height: 240px;
       overflow-y: auto;
     }
 
-    .modal-actions { width: 100%; display: grid; gap: 7px; margin-top: 4px; }
+    .modal-actions { width: 100%; margin-top: 6px; }
     .btn-action {
       width: 100%; border: none; border-radius: 10px;
-      padding: 10px; font-weight: 700; cursor: pointer; font-size: 0.85rem;
+      padding: 10px; font-weight: 700; cursor: pointer; font-size: 13px;
+      margin-bottom: 7px;
     }
-    .btn-action:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-primary { background: var(--accent); color: #022c22; }
-    .btn-rawbt { background: var(--accent-dark); color: #fff; }
-    .btn-bt-print { background: var(--blue); color: #fff; }
+    .btn-action:disabled { opacity: 0.45; }
+    .btn-primary { background: #10b981; color: #022c22; }
+    .btn-rawbt { background: #059669; color: #fff; }
     .btn-web-print { background: #0f172a; color: #fff; }
     .btn-cancel { background: #334155; color: #f8fafc; }
     .btn-close { background: #e2e8f0; color: #0f172a; }
 
     .result-icon {
-      width: 54px; height: 54px; border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 1.7rem; font-weight: 900;
+      width: 50px; height: 50px; border-radius: 50%;
+      line-height: 46px; font-size: 24px; font-weight: 900; margin-bottom: 8px;
+      background: rgba(239, 68, 68, 0.16); color: #f87171; border: 2px solid #ef4444;
     }
-    .result-icon.err { background: rgba(239, 68, 68, 0.16); color: #f87171; border: 2px solid #ef4444; }
 
     @media print {
       body * { visibility: hidden; }
@@ -485,19 +439,7 @@
         <span class="carrier-tag">POS-NET 4G</span>
       </div>
       <div class="status-icons">
-        <svg class="status-icon" viewBox="0 0 24 24" title="NFC Activo">
-          <path d="M20 2H4c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 18H4V4h16v16zM18 6h-5c-1.1 0-2 .9-2 2v2.28c-.6.35-1 .98-1 1.72 0 1.1.9 2 2 2s2-.9 2-2c0-.74-.4-1.38-1-1.72V8h3v8H8V8h2V6H6v12h12V6z"/>
-        </svg>
-        <svg id="statusBtIcon" class="status-icon bt-off" viewBox="0 0 24 24" title="Bluetooth">
-          <path d="M17.71 7.71L12 2h-1v7.59L6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 11 14.41V22h1l5.71-5.71-4.3-4.29 4.3-4.29zM13 5.83l1.88 1.88L13 9.59V5.83zm1.88 10.46L13 18.17v-3.76l1.88 1.88z"/>
-        </svg>
-        <svg class="status-icon" viewBox="0 0 24 24" title="Wi-Fi Conectado">
-          <path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/>
-        </svg>
-        <svg class="status-icon" viewBox="0 0 24 24" title="Señal 4G">
-          <path d="M2 22h20V2z"/>
-        </svg>
-        <div class="battery-wrap" title="Batería">
+        <div class="battery-wrap">
           <span id="batteryText">94%</span>
           <div class="battery-body"><div id="batteryFill" class="battery-fill"></div></div>
         </div>
@@ -510,14 +452,14 @@
           <span class="dot-live"></span>
           <span class="badge">POS PAY</span>
         </div>
-        <button id="btConnectBtn" class="mini-btn bt">BT Impresora</button>
+        <span style="font-size:11px;color:#94a3b8;">v8.2 POS</span>
       </header>
 
       <nav class="tabs">
-        <button class="tab-btn active" data-tab="protocolView">Protocolos</button>
-        <button class="tab-btn" data-tab="posView">Terminal</button>
-        <button class="tab-btn" data-tab="historyView">Historial</button>
-        <button class="tab-btn" data-tab="configView">Config</button>
+        <button type="button" class="tab-btn active" data-tab="protocolView">Protocolos</button>
+        <button type="button" class="tab-btn" data-tab="posView">Terminal</button>
+        <button type="button" class="tab-btn" data-tab="historyView">Historial</button>
+        <button type="button" class="tab-btn" data-tab="configView">Config</button>
       </nav>
 
       <section id="protocolView" class="view active">
@@ -525,36 +467,36 @@
           <h2>Choose Protocol</h2>
           <p>All 5 protocols are live</p>
         </div>
-        <div class="protocol-list" id="protocolList">
-          <button class="protocol-card" data-protocol="Protocol 101.1">
+        <div id="protocolList">
+          <button type="button" class="protocol-card" data-protocol="Protocol 101.1">
             <div>
               <div class="protocol-name">Protocol 101.1</div>
               <div class="protocol-sub">Transacción estándar offline</div>
             </div>
             <span class="protocol-status">LIVE</span>
           </button>
-          <button class="protocol-card" data-protocol="Protocol 101.3">
+          <button type="button" class="protocol-card" data-protocol="Protocol 101.3">
             <div>
               <div class="protocol-name">Protocol 101.3</div>
               <div class="protocol-sub">Autorización por código</div>
             </div>
             <span class="protocol-status">LIVE</span>
           </button>
-          <button class="protocol-card" data-protocol="Protocol 101.8">
+          <button type="button" class="protocol-card" data-protocol="Protocol 101.8">
             <div>
               <div class="protocol-name">Protocol 101.8</div>
               <div class="protocol-sub">Pago Contactless / NFC</div>
             </div>
             <span class="protocol-status">LIVE</span>
           </button>
-          <button class="protocol-card" data-protocol="Protocol 201.3">
+          <button type="button" class="protocol-card" data-protocol="Protocol 201.3">
             <div>
               <div class="protocol-name">Protocol 201.3</div>
               <div class="protocol-sub">Lectura Chip EMV</div>
             </div>
             <span class="protocol-status">LIVE</span>
           </button>
-          <button class="protocol-card" data-protocol="Protocol 101.1 RM">
+          <button type="button" class="protocol-card" data-protocol="Protocol 101.1 RM">
             <div>
               <div class="protocol-name">Protocol 101.1 RM</div>
               <div class="protocol-sub">Registro manual de operación</div>
@@ -579,21 +521,21 @@
         </div>
 
         <div class="keypad" id="keypad">
-          <button class="key" data-val="1">1</button>
-          <button class="key" data-val="2">2</button>
-          <button class="key" data-val="3">3</button>
-          <button class="key" data-val="4">4</button>
-          <button class="key" data-val="5">5</button>
-          <button class="key" data-val="6">6</button>
-          <button class="key" data-val="7">7</button>
-          <button class="key" data-val="8">8</button>
-          <button class="key" data-val="9">9</button>
-          <button class="key clear" data-action="clear">C</button>
-          <button class="key" data-val="0">0</button>
-          <button class="key" data-action="back">⌫</button>
+          <button type="button" class="key" data-val="1">1</button>
+          <button type="button" class="key" data-val="2">2</button>
+          <button type="button" class="key" data-val="3">3</button>
+          <button type="button" class="key" data-val="4">4</button>
+          <button type="button" class="key" data-val="5">5</button>
+          <button type="button" class="key" data-val="6">6</button>
+          <button type="button" class="key" data-val="7">7</button>
+          <button type="button" class="key" data-val="8">8</button>
+          <button type="button" class="key" data-val="9">9</button>
+          <button type="button" class="key clear" data-action="clear">C</button>
+          <button type="button" class="key" data-val="0">0</button>
+          <button type="button" class="key" data-action="back">&larr;</button>
         </div>
 
-        <button id="payBtn" class="pay-btn" disabled>Cobrar</button>
+        <button type="button" id="payBtn" class="pay-btn" disabled>Cobrar</button>
       </section>
 
       <section id="historyView" class="view">
@@ -609,8 +551,8 @@
         </div>
 
         <div class="history-actions">
-          <button id="exportCsvBtn" class="mini-btn">Exportar CSV</button>
-          <button id="clearHistoryBtn" class="mini-btn" style="color:#fca5a5;">Limpiar historial</button>
+          <button type="button" id="exportCsvBtn" class="mini-btn">Exportar CSV</button>
+          <button type="button" id="clearHistoryBtn" class="mini-btn" style="color:#fca5a5;">Limpiar historial</button>
         </div>
 
         <div id="historyList" class="history-list"></div>
@@ -630,35 +572,28 @@
             <span>Impresión automática en interna (RawBT)</span>
             <input id="autoPrintRawBtInput" type="checkbox">
           </label>
-          <button id="saveConfigBtn" class="save-btn">Guardar configuración</button>
+          <button type="button" id="saveConfigBtn" class="save-btn">Guardar configuración</button>
           <p class="hint">
-            Con <strong>RawBT</strong> instalado en tu terminal Android POS, al aprobar el NIP el ticket saldrá directo por la impresora interna de 58 mm. Si pruebas desde PC, desactiva la casilla para evitar avisos del navegador.
+            Versión de alta compatibilidad para terminales POS Android. Con <strong>RawBT</strong> instalado, el ticket saldrá directo por la impresora interna de 58 mm.
           </p>
         </div>
       </section>
     </main>
 
     <footer class="android-navbar">
-      <button class="nav-hw-btn" id="hwBackBtn" title="Atrás (Protocolos)">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H19v-2z"/></svg>
-      </button>
-      <button class="nav-hw-btn" id="hwHomeBtn" title="Inicio (Protocolos)">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="8"/></svg>
-      </button>
-      <button class="nav-hw-btn" id="hwHistoryBtn" title="Historial">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
-      </button>
+      <button type="button" class="nav-hw-btn" id="hwBackBtn">&larr;</button>
+      <button type="button" class="nav-hw-btn" id="hwHomeBtn">&#9679;</button>
+      <button type="button" class="nav-hw-btn" id="hwHistoryBtn">&#9632;</button>
     </footer>
   </div>
 
   <div id="modal" class="modal">
     <div id="modalCard" class="modal-card">
 
-      <!-- PASO 0: DATOS DE LA TARJETA -->
       <div id="stepCard" class="flow-step">
         <div id="cardProtocolTag" class="flow-sub">Protocol 101.1</div>
         <div id="cardAmountTag" class="flow-amount">$0.00</div>
-        <h3>Datos de la tarjeta</h3>
+        <h3 style="margin-bottom:10px;">Datos de la tarjeta</h3>
 
         <div class="chip-group" id="brandChips">
           <button type="button" class="chip-btn active" data-brand="VISA">VISA</button>
@@ -666,28 +601,27 @@
           <button type="button" class="chip-btn" data-brand="AMEX">AMEX</button>
         </div>
 
-        <div class="chip-group two-col" id="typeChips">
+        <div class="chip-group" id="typeChips">
           <button type="button" class="chip-btn active" data-type="DEBITO">DÉBITO</button>
           <button type="button" class="chip-btn" data-type="CREDITO">CRÉDITO</button>
         </div>
 
         <div class="card-input-wrap">
           <label for="cardLast4Input">Últimos 4 dígitos de la tarjeta</label>
-          <input id="cardLast4Input" class="card-last4-input" type="text" inputmode="numeric" maxlength="4" placeholder="3711" autocomplete="off">
+          <input id="cardLast4Input" class="card-last4-input" type="tel" maxlength="4" placeholder="3711" autocomplete="off">
         </div>
 
         <div class="modal-actions">
-          <button id="continueToPinBtn" class="btn-action btn-primary" disabled>Continuar al NIP</button>
-          <button id="cancelCardBtn" class="btn-action btn-cancel">Cancelar</button>
+          <button type="button" id="continueToPinBtn" class="btn-action btn-primary" disabled>Continuar al NIP</button>
+          <button type="button" id="cancelCardBtn" class="btn-action btn-cancel">Cancelar</button>
         </div>
       </div>
 
-      <!-- PASO 1: CAPTURA DE NIP -->
       <div id="stepPin" class="flow-step">
         <div id="pinProtocolTag" class="flow-sub">Protocol 101.1</div>
         <div id="pinAmountTag" class="flow-amount">$0.00</div>
         <h3>Ingrese su NIP</h3>
-        <p id="pinCardSummary" class="flow-sub">Tarjeta: VISA DEBITO **** 3711 · 4 dígitos</p>
+        <p id="pinCardSummary" class="flow-sub">Tarjeta: VISA DEBITO **** 3711</p>
         <div class="pin-dots" id="pinDots">
           <span class="pin-dot"></span>
           <span class="pin-dot"></span>
@@ -695,24 +629,22 @@
           <span class="pin-dot"></span>
         </div>
         <div class="pin-pad" id="pinPad">
-          <button class="pin-key" data-pin="1">1</button>
-          <button class="pin-key" data-pin="2">2</button>
-          <button class="pin-key" data-pin="3">3</button>
-          <button class="pin-key" data-pin="4">4</button>
-          <button class="pin-key" data-pin="5">5</button>
-          <button class="pin-key" data-pin="6">6</button>
-          <button class="pin-key" data-pin="7">7</button>
-          <button class="pin-key" data-pin="8">8</button>
-          <button class="pin-key" data-pin="9">9</button>
-          <button class="pin-key" data-pin-action="cancel" style="color:#fca5a5;">✕</button>
-          <button class="pin-key" data-pin="0">0</button>
-          <button class="pin-key" data-pin-action="back">⌫</button>
+          <button type="button" class="pin-key" data-pin="1">1</button>
+          <button type="button" class="pin-key" data-pin="2">2</button>
+          <button type="button" class="pin-key" data-pin="3">3</button>
+          <button type="button" class="pin-key" data-pin="4">4</button>
+          <button type="button" class="pin-key" data-pin="5">5</button>
+          <button type="button" class="pin-key" data-pin="6">6</button>
+          <button type="button" class="pin-key" data-pin="7">7</button>
+          <button type="button" class="pin-key" data-pin="8">8</button>
+          <button type="button" class="pin-key" data-pin="9">9</button>
+          <button type="button" class="pin-key" data-pin-action="cancel" style="color:#fca5a5;">X</button>
+          <button type="button" class="pin-key" data-pin="0">0</button>
+          <button type="button" class="pin-key" data-pin-action="back">&larr;</button>
         </div>
       </div>
 
-      <!-- PASO 2: CONEXIÓN AL SERVIDOR -->
       <div id="stepServer" class="flow-step">
-        <div class="spinner"></div>
         <h3 id="serverHeading">Conectando al servidor...</h3>
         <div class="progress-track">
           <div id="serverProgress" class="progress-bar"></div>
@@ -720,27 +652,24 @@
         <div id="serverLog" class="server-log"></div>
       </div>
 
-      <!-- PASO 3: RECHAZADA -->
       <div id="stepDeclined" class="flow-step">
-        <div class="result-icon err">✕</div>
+        <div class="result-icon">X</div>
         <h3 style="color:#f87171;">Operación Rechazada</h3>
-        <p id="declinedReason" class="flow-sub">Código [55]: NIP incorrecto</p>
+        <p class="flow-sub">Código [55]: NIP incorrecto</p>
         <div class="modal-actions">
-          <button id="retryPinBtn" class="btn-action btn-primary">Reintentar NIP</button>
-          <button id="closeDeclinedBtn" class="btn-action btn-cancel">Cancelar</button>
+          <button type="button" id="retryPinBtn" class="btn-action btn-primary">Reintentar NIP</button>
+          <button type="button" id="closeDeclinedBtn" class="btn-action btn-cancel">Cancelar</button>
         </div>
       </div>
 
-      <!-- PASO 4: APROBADA Y TICKET -->
       <div id="stepTicket" class="flow-step">
         <h3 id="modalTitle" style="color:#059669;">Operación Aprobada</h3>
-        <p id="modalStatus" style="font-size:0.78rem; color:#475569;"></p>
+        <p id="modalStatus" style="font-size:12px; color:#475569; margin-top:4px;"></p>
         <pre id="ticketPreview" class="ticket"></pre>
         <div class="modal-actions">
-          <button id="printRawBtBtn" class="btn-action btn-rawbt">Imprimir en Interna (RawBT)</button>
-          <button id="printBtBtn" class="btn-action btn-bt-print">Imprimir en BT Externo</button>
-          <button id="printWebBtn" class="btn-action btn-web-print">Imprimir / PDF (58mm)</button>
-          <button id="closeModalBtn" class="btn-action btn-close">Finalizar</button>
+          <button type="button" id="printRawBtBtn" class="btn-action btn-rawbt">Imprimir en Interna (RawBT)</button>
+          <button type="button" id="printWebBtn" class="btn-action btn-web-print">Imprimir / PDF (58mm)</button>
+          <button type="button" id="closeModalBtn" class="btn-action btn-close">Finalizar</button>
         </div>
       </div>
 
@@ -748,644 +677,581 @@
   </div>
 
   <script>
-    const STORAGE_HISTORY = "pos_edu_history_v8";
-    const STORAGE_CONFIG = "pos_edu_config_v8";
+    (function () {
+      var STORAGE_HISTORY = "pos_edu_history_v8";
+      var STORAGE_CONFIG = "pos_edu_config_v8";
+      var memoryStore = {};
 
-    let cents = "";
-    let currentPin = "";
-    let currentCard = { brand: "VISA", type: "DEBITO", last4: "3711" };
-    let lastSale = null;
-    let lastTicketText = "";
-    let btCharacteristic = null;
-    let isReprintModal = false;
+      function safeGet(key) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch (e) {
+          return memoryStore[key] || null;
+        }
+      }
 
-    const isAndroid = /Android/i.test(navigator.userAgent);
+      function safeSet(key, val) {
+        memoryStore[key] = val;
+        try {
+          window.localStorage.setItem(key, val);
+        } catch (e) {}
+      }
 
-    let config = JSON.parse(localStorage.getItem(STORAGE_CONFIG) || "null") || {
-      studentName: "Caja 01",
-      webhookUrl: "",
-      autoPrintRawBT: isAndroid
-    };
-    let salesHistory = JSON.parse(localStorage.getItem(STORAGE_HISTORY) || "[]");
+      function safeRemove(key) {
+        delete memoryStore[key];
+        try {
+          window.localStorage.removeItem(key);
+        } catch (e) {}
+      }
 
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    let audioCtx = null;
+      var cents = "";
+      var currentPin = "";
+      var currentCard = { brand: "VISA", type: "DEBITO", last4: "3711" };
+      var lastSale = null;
+      var isReprintModal = false;
+      var isAndroid = /Android/i.test(navigator.userAgent || "");
 
-    function playBeep(freq = 1800, duration = 0.06, type = "sine") {
+      var config = { studentName: "Caja 01", webhookUrl: "", autoPrintRawBT: isAndroid };
+      var salesHistory = [];
+
       try {
-        if (!audioCtx) audioCtx = new AudioCtx();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = type;
-        osc.frequency.value = freq;
-        gain.gain.value = 0.08;
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + duration);
-      } catch {}
-    }
+        var savedCfg = safeGet(STORAGE_CONFIG);
+        if (savedCfg) config = JSON.parse(savedCfg);
+      } catch (e) {}
 
-    function playSuccessSound() {
-      playBeep(1900, 0.09);
-      setTimeout(() => playBeep(2400, 0.14), 110);
-    }
+      try {
+        var savedHist = safeGet(STORAGE_HISTORY);
+        if (savedHist) salesHistory = JSON.parse(savedHist);
+      } catch (e) {}
 
-    function playErrorSound() {
-      playBeep(380, 0.18, "sawtooth");
-      setTimeout(() => playBeep(280, 0.25, "sawtooth"), 200);
-    }
+      var amountDisplay = document.getElementById("amountDisplay");
+      var studentDisplay = document.getElementById("studentDisplay");
+      var payBtn = document.getElementById("payBtn");
+      var payMode = document.getElementById("payMode");
+      var modal = document.getElementById("modal");
+      var modalCard = document.getElementById("modalCard");
+      var modalTitle = document.getElementById("modalTitle");
+      var modalStatus = document.getElementById("modalStatus");
+      var ticketPreview = document.getElementById("ticketPreview");
+      var studentNameInput = document.getElementById("studentNameInput");
+      var webhookUrlInput = document.getElementById("webhookUrlInput");
+      var autoPrintRawBtInput = document.getElementById("autoPrintRawBtInput");
+      var cardLast4Input = document.getElementById("cardLast4Input");
+      var continueToPinBtn = document.getElementById("continueToPinBtn");
+      var pinCardSummary = document.getElementById("pinCardSummary");
 
-    const amountDisplay = document.getElementById("amountDisplay");
-    const studentDisplay = document.getElementById("studentDisplay");
-    const payBtn = document.getElementById("payBtn");
-    const payMode = document.getElementById("payMode");
-    const modal = document.getElementById("modal");
-    const modalCard = document.getElementById("modalCard");
-    const modalTitle = document.getElementById("modalTitle");
-    const modalStatus = document.getElementById("modalStatus");
-    const ticketPreview = document.getElementById("ticketPreview");
-    const btConnectBtn = document.getElementById("btConnectBtn");
-    const statusBtIcon = document.getElementById("statusBtIcon");
-    const studentNameInput = document.getElementById("studentNameInput");
-    const webhookUrlInput = document.getElementById("webhookUrlInput");
-    const autoPrintRawBtInput = document.getElementById("autoPrintRawBtInput");
-    const cardLast4Input = document.getElementById("cardLast4Input");
-    const continueToPinBtn = document.getElementById("continueToPinBtn");
-    const pinCardSummary = document.getElementById("pinCardSummary");
+      function pad2(n) {
+        return n < 10 ? "0" + n : String(n);
+      }
 
-    function updateClock() {
-      document.getElementById("statusClock").textContent = new Date().toLocaleTimeString("es-MX", {
-        hour: "2-digit", minute: "2-digit", hour12: false
-      });
-    }
-    updateClock();
-    setInterval(updateClock, 15000);
+      function updateClock() {
+        var d = new Date();
+        document.getElementById("statusClock").textContent = pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+      }
+      updateClock();
+      setInterval(updateClock, 15000);
 
-    if (navigator.getBattery) {
-      navigator.getBattery().then((bat) => {
-        const renderBat = () => {
-          const pct = Math.round(bat.level * 100);
-          document.getElementById("batteryText").textContent = `${pct}%`;
-          const fill = document.getElementById("batteryFill");
-          fill.style.width = `${pct}%`;
-          fill.style.background = pct <= 20 ? "#ef4444" : "#10b981";
-        };
-        renderBat();
-        bat.addEventListener("levelchange", renderBat);
-      }).catch(() => {});
-    }
+      function formatCurrency(num) {
+        var n = Number(num || 0).toFixed(2);
+        return "$" + n.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+      }
 
-    function formatCurrency(num) {
-      return Number(num || 0).toLocaleString("es-MX", { style: "currency", currency: "MXN" });
-    }
+      function formatTicketDate() {
+        var d = new Date();
+        return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()) + " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+      }
 
-    function formatTicketDate() {
-      const d = new Date();
-      const pad = (n) => String(n).padStart(2, "0");
-      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-    }
+      function updateScreen() {
+        var amountNum = parseInt(cents || "0", 10) / 100;
+        amountDisplay.textContent = formatCurrency(amountNum);
+        payBtn.disabled = !(amountNum > 0);
+        studentDisplay.textContent = "Operador: " + config.studentName;
+      }
 
-    function updateScreen() {
-      const amountNum = parseInt(cents || "0", 10) / 100;
-      amountDisplay.textContent = formatCurrency(amountNum);
-      payBtn.disabled = !(amountNum > 0);
-      studentDisplay.textContent = `Operador: ${config.studentName}`;
-    }
+      function switchTab(tabId) {
+        var btns = document.querySelectorAll(".tab-btn");
+        for (var i = 0; i < btns.length; i++) {
+          btns[i].className = btns[i].getAttribute("data-tab") === tabId ? "tab-btn active" : "tab-btn";
+        }
+        var views = document.querySelectorAll(".view");
+        for (var j = 0; j < views.length; j++) {
+          views[j].className = views[j].id === tabId ? "view active" : "view";
+        }
+        if (tabId === "historyView") renderHistory();
+      }
 
-    function switchTab(tabId) {
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabId));
-      document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === tabId));
-      if (tabId === "historyView") renderHistory();
-    }
+      function showFlowStep(stepId, isLight) {
+        modalCard.className = isLight ? "modal-card light" : "modal-card";
+        var steps = document.querySelectorAll(".flow-step");
+        for (var i = 0; i < steps.length; i++) {
+          steps[i].className = steps[i].id === stepId ? "flow-step active" : "flow-step";
+        }
+        modal.className = "modal active";
+      }
 
-    function showFlowStep(stepId, isLight = false) {
-      modalCard.classList.toggle("light", isLight);
-      document.querySelectorAll(".flow-step").forEach(s => s.classList.toggle("active", s.id === stepId));
-      modal.classList.add("active");
-    }
+      function generateHex(len) {
+        var out = "";
+        var chars = "0123456789ABCDEF";
+        for (var i = 0; i < len; i++) {
+          out += chars.charAt(Math.floor(Math.random() * 16));
+        }
+        return out;
+      }
 
-    function generateHex(len) {
-      let out = "";
-      const chars = "0123456789ABCDEF";
-      for (let i = 0; i < len; i++) out += chars[Math.floor(Math.random() * 16)];
-      return out;
-    }
+      function cleanAscii(str) {
+        var s = String(str || "");
+        var map = { "á":"a","é":"e","í":"i","ó":"o","ú":"u","Á":"A","É":"E","Í":"I","Ó":"O","Ú":"U","ñ":"n","Ñ":"N" };
+        var res = "";
+        for (var i = 0; i < s.length; i++) {
+          res += map[s.charAt(i)] || s.charAt(i);
+        }
+        return res;
+      }
 
-    function cleanAscii(str) {
-      return String(str || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-    }
+      function strToBytes(str) {
+        var s = cleanAscii(str);
+        var arr = [];
+        for (var i = 0; i < s.length; i++) {
+          arr.push(s.charCodeAt(i) & 0xFF);
+        }
+        return arr;
+      }
 
-    function buildTicketText(sale) {
-      const propina = Number(sale.propina || 0);
-      const monto = Number(sale.montoNumero || 0);
-      const total = monto + propina;
-      const brand = sale.cardBrand || "VISA";
-      const type = sale.cardType || "DEBITO";
-      const last4 = sale.cardLast4 || "3711";
+      function buildTicketText(sale) {
+        var propina = Number(sale.propina || 0);
+        var monto = Number(sale.montoNumero || 0);
+        var total = monto + propina;
+        var brand = sale.cardBrand || "VISA";
+        var type = sale.cardType || "DEBITO";
+        var last4 = sale.cardLast4 || "3711";
 
-      return [
-        "       Corporativo Monarca",
-        "               S/N",
-        "            , México",
-        "       Corporativo Monarca",
-        "--------------------------------",
-        `${brand} ${type} ****${last4}`,
-        `${type}/BANCOPPEL/${brand}`,
-        `Autorizacion: ${sale.authCode || "203644"}`,
-        `Transaccion: ${sale.folio}`,
-        `ARQC: ${sale.arqc || "************7B70"}`,
-        "AID: A0000000031010",
-        "--------------------------------",
-        `        ${sale.fecha}`,
-        "            APROBADA",
-        `         Propina: ${propina.toFixed(2)}`,
-        `          Monto: ${monto.toFixed(2)}`,
-        `        Total: ${total.toFixed(2)} MXN`,
-        "--------------------------------",
-        "AUTORIZADO CON FIRMA ELECTRÓNICA",
-        "--------------------------------",
-        "       BPK*RETAIL VENTAS2",
-        "      Afiliacion: 8893206",
-        "       ORIGINAL - NEGOCIO",
-        "\n\n"
-      ].join("\n");
-    }
+        return [
+          "       Corporativo Monarca",
+          "               S/N",
+          "            , México",
+          "       Corporativo Monarca",
+          "--------------------------------",
+          brand + " " + type + " ****" + last4,
+          type + "/BANCOPPEL/" + brand,
+          "Autorizacion: " + (sale.authCode || "203644"),
+          "Transaccion: " + sale.folio,
+          "ARQC: " + (sale.arqc || "************7B70"),
+          "AID: A0000000031010",
+          "--------------------------------",
+          "        " + sale.fecha,
+          "            APROBADA",
+          "         Propina: " + propina.toFixed(2),
+          "          Monto: " + monto.toFixed(2),
+          "        Total: " + total.toFixed(2) + " MXN",
+          "--------------------------------",
+          "AUTORIZADO CON FIRMA ELECTRÓNICA",
+          "--------------------------------",
+          "       BPK*RETAIL VENTAS2",
+          "      Afiliacion: 8893206",
+          "       ORIGINAL - NEGOCIO",
+          "\n\n"
+        ].join("\n");
+      }
 
-    function buildEscPosBytes(sale) {
-      const enc = new TextEncoder();
-      const propina = Number(sale.propina || 0);
-      const monto = Number(sale.montoNumero || 0);
-      const total = monto + propina;
-      const brand = sale.cardBrand || "VISA";
-      const type = sale.cardType || "DEBITO";
-      const last4 = sale.cardLast4 || "3711";
+      function buildEscPosBase64(sale) {
+        var propina = Number(sale.propina || 0);
+        var monto = Number(sale.montoNumero || 0);
+        var total = monto + propina;
+        var brand = sale.cardBrand || "VISA";
+        var type = sale.cardType || "DEBITO";
+        var last4 = sale.cardLast4 || "3711";
 
-      const parts = [
-        new Uint8Array([0x1B, 0x40]),
-        new Uint8Array([0x1B, 0x61, 0x01]),
-        enc.encode(cleanAscii(
-          "Corporativo Monarca\n" +
-          "S/N\n" +
-          ", Mexico\n" +
-          "Corporativo Monarca\n" +
-          "--------------------------------\n"
-        )),
-        new Uint8Array([0x1B, 0x61, 0x00]),
-        enc.encode(cleanAscii(
-          `${brand} ${type} ****${last4}\n` +
-          `${type}/BANCOPPEL/${brand}\n` +
-          `Autorizacion: ${sale.authCode || "203644"}\n` +
-          `Transaccion: ${sale.folio}\n` +
-          `ARQC: ${sale.arqc || "************7B70"}\n` +
+        var bytes = [];
+        function add(arr) {
+          for (var i = 0; i < arr.length; i++) bytes.push(arr[i]);
+        }
+
+        add([0x1B, 0x40]);
+        add([0x1B, 0x61, 0x01]);
+        add(strToBytes("Corporativo Monarca\nS/N\n, Mexico\nCorporativo Monarca\n--------------------------------\n"));
+        add([0x1B, 0x61, 0x00]);
+        add(strToBytes(
+          brand + " " + type + " ****" + last4 + "\n" +
+          type + "/BANCOPPEL/" + brand + "\n" +
+          "Autorizacion: " + (sale.authCode || "203644") + "\n" +
+          "Transaccion: " + sale.folio + "\n" +
+          "ARQC: " + (sale.arqc || "************7B70") + "\n" +
           "AID: A0000000031010\n" +
           "--------------------------------\n"
-        )),
-        new Uint8Array([0x1B, 0x61, 0x01]),
-        enc.encode(cleanAscii(`${sale.fecha}\n`)),
-        new Uint8Array([0x1B, 0x45, 0x01]),
-        enc.encode("APROBADA\n"),
-        new Uint8Array([0x1B, 0x45, 0x00]),
-        enc.encode(cleanAscii(
-          `Propina: ${propina.toFixed(2)}\n` +
-          `Monto: ${monto.toFixed(2)}\n`
-        )),
-        new Uint8Array([0x1B, 0x45, 0x01]),
-        enc.encode(cleanAscii(`Total: ${total.toFixed(2)} MXN\n`)),
-        new Uint8Array([0x1B, 0x45, 0x00]),
-        enc.encode(cleanAscii(
+        ));
+        add([0x1B, 0x61, 0x01]);
+        add(strToBytes(sale.fecha + "\n"));
+        add([0x1B, 0x45, 0x01]);
+        add(strToBytes("APROBADA\n"));
+        add([0x1B, 0x45, 0x00]);
+        add(strToBytes("Propina: " + propina.toFixed(2) + "\nMonto: " + monto.toFixed(2) + "\n"));
+        add([0x1B, 0x45, 0x01]);
+        add(strToBytes("Total: " + total.toFixed(2) + " MXN\n"));
+        add([0x1B, 0x45, 0x00]);
+        add(strToBytes(
           "--------------------------------\n" +
           "AUTORIZADO CON FIRMA ELECTRONICA\n" +
           "--------------------------------\n" +
           "BPK*RETAIL VENTAS2\n" +
           "Afiliacion: 8893206\n" +
           "ORIGINAL - NEGOCIO\n\n\n\n"
-        )),
-        new Uint8Array([0x1D, 0x56, 0x42, 0x00])
-      ];
+        ));
+        add([0x1D, 0x56, 0x42, 0x00]);
 
-      const totalLen = parts.reduce((sum, arr) => sum + arr.length, 0);
-      const merged = new Uint8Array(totalLen);
-      let offset = 0;
-      for (const arr of parts) {
-        merged.set(arr, offset);
-        offset += arr.length;
+        var binary = "";
+        for (var i = 0; i < bytes.length; i++) {
+          binary += String.fromCharCode(bytes[i]);
+        }
+        return window.btoa(binary);
       }
-      return merged;
-    }
 
-    function uint8ToBase64(bytes) {
-      let binary = "";
-      for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
-      return btoa(binary);
-    }
-
-    function printViaRawBT(sale) {
-      if (!sale) return;
-      const bytes = buildEscPosBytes(sale);
-      const b64 = uint8ToBase64(bytes);
-      window.location.href = `rawbt:base64,${b64}`;
-    }
-
-    document.querySelectorAll(".tab-btn").forEach(btn => {
-      btn.addEventListener("click", () => { playBeep(1400, 0.03); switchTab(btn.dataset.tab); });
-    });
-    document.getElementById("hwBackBtn").addEventListener("click", () => switchTab("protocolView"));
-    document.getElementById("hwHomeBtn").addEventListener("click", () => switchTab("protocolView"));
-    document.getElementById("hwHistoryBtn").addEventListener("click", () => switchTab("historyView"));
-
-    document.getElementById("protocolList").addEventListener("click", (e) => {
-      const card = e.target.closest(".protocol-card");
-      if (!card) return;
-      playBeep(1700, 0.05);
-      payMode.value = card.dataset.protocol;
-      switchTab("posView");
-    });
-
-    document.getElementById("keypad").addEventListener("click", (e) => {
-      const btn = e.target.closest("button");
-      if (!btn) return;
-      playBeep(1600, 0.035);
-      if (btn.dataset.action === "clear") cents = "";
-      else if (btn.dataset.action === "back") cents = cents.slice(0, -1);
-      else if (btn.dataset.val && cents.length < 8) {
-        if (cents === "" && btn.dataset.val === "0") return;
-        cents += btn.dataset.val;
+      function printViaRawBT(sale) {
+        if (!sale) return;
+        try {
+          var b64 = buildEscPosBase64(sale);
+          window.location.href = "rawbt:base64," + b64;
+        } catch (e) {}
       }
-      updateScreen();
-    });
 
-    // Selección de marca, tipo y últimos 4 dígitos
-    document.getElementById("brandChips").addEventListener("click", (e) => {
-      const btn = e.target.closest(".chip-btn");
-      if (!btn) return;
-      playBeep(1500, 0.03);
-      currentCard.brand = btn.dataset.brand;
-      document.querySelectorAll("#brandChips .chip-btn").forEach(b => b.classList.toggle("active", b === btn));
-    });
+      // Eventos de pestañas
+      var tabBtns = document.querySelectorAll(".tab-btn");
+      for (var t = 0; t < tabBtns.length; t++) {
+        tabBtns[t].addEventListener("click", function () {
+          switchTab(this.getAttribute("data-tab"));
+        });
+      }
 
-    document.getElementById("typeChips").addEventListener("click", (e) => {
-      const btn = e.target.closest(".chip-btn");
-      if (!btn) return;
-      playBeep(1500, 0.03);
-      currentCard.type = btn.dataset.type;
-      document.querySelectorAll("#typeChips .chip-btn").forEach(b => b.classList.toggle("active", b === btn));
-    });
+      document.getElementById("hwBackBtn").addEventListener("click", function () { switchTab("protocolView"); });
+      document.getElementById("hwHomeBtn").addEventListener("click", function () { switchTab("protocolView"); });
+      document.getElementById("hwHistoryBtn").addEventListener("click", function () { switchTab("historyView"); });
 
-    cardLast4Input.addEventListener("input", () => {
-      cardLast4Input.value = cardLast4Input.value.replace(/\D/g, "").slice(0, 4);
-      continueToPinBtn.disabled = cardLast4Input.value.length !== 4;
-    });
+      // Protocolos
+      var protoCards = document.querySelectorAll(".protocol-card");
+      for (var p = 0; p < protoCards.length; p++) {
+        protoCards[p].addEventListener("click", function () {
+          payMode.value = this.getAttribute("data-protocol");
+          switchTab("posView");
+        });
+      }
 
-    // Cobrar -> primero pide marca y últimos 4 dígitos
-    payBtn.addEventListener("click", () => {
-      isReprintModal = false;
-      playBeep(1900, 0.06);
-      const amountNum = parseInt(cents || "0", 10) / 100;
-      document.getElementById("cardProtocolTag").textContent = payMode.value;
-      document.getElementById("cardAmountTag").textContent = formatCurrency(amountNum);
-      cardLast4Input.value = "";
-      continueToPinBtn.disabled = true;
-      showFlowStep("stepCard");
-      setTimeout(() => cardLast4Input.focus(), 100);
-    });
+      // Teclado numérico
+      var keys = document.querySelectorAll("#keypad .key");
+      for (var k = 0; k < keys.length; k++) {
+        keys[k].addEventListener("click", function () {
+          var action = this.getAttribute("data-action");
+          var val = this.getAttribute("data-val");
+          if (action === "clear") cents = "";
+          else if (action === "back") cents = cents.slice(0, -1);
+          else if (val && cents.length < 8) {
+            if (cents === "" && val === "0") return;
+            cents += val;
+          }
+          updateScreen();
+        });
+      }
 
-    continueToPinBtn.addEventListener("click", () => {
-      if (cardLast4Input.value.length !== 4) return;
-      playBeep(1800, 0.05);
-      currentCard.last4 = cardLast4Input.value;
-      const amountNum = parseInt(cents || "0", 10) / 100;
-      document.getElementById("pinProtocolTag").textContent = payMode.value;
-      document.getElementById("pinAmountTag").textContent = formatCurrency(amountNum);
-      pinCardSummary.textContent = `Tarjeta: ${currentCard.brand} ${currentCard.type} **** ${currentCard.last4} · 4 dígitos`;
-      currentPin = "";
-      updatePinDots();
-      showFlowStep("stepPin");
-    });
+      // Selección de tarjeta
+      var brandBtns = document.querySelectorAll("#brandChips .chip-btn");
+      for (var b = 0; b < brandBtns.length; b++) {
+        brandBtns[b].addEventListener("click", function () {
+          currentCard.brand = this.getAttribute("data-brand");
+          for (var i = 0; i < brandBtns.length; i++) brandBtns[i].className = "chip-btn";
+          this.className = "chip-btn active";
+        });
+      }
 
-    document.getElementById("cancelCardBtn").addEventListener("click", () => {
-      playBeep(900, 0.05);
-      modal.classList.remove("active");
-    });
+      var typeBtns = document.querySelectorAll("#typeChips .chip-btn");
+      for (var ty = 0; ty < typeBtns.length; ty++) {
+        typeBtns[ty].addEventListener("click", function () {
+          currentCard.type = this.getAttribute("data-type");
+          for (var i = 0; i < typeBtns.length; i++) typeBtns[i].className = "chip-btn";
+          this.className = "chip-btn active";
+        });
+      }
 
-    function updatePinDots() {
-      document.querySelectorAll("#pinDots .pin-dot").forEach((dot, i) => {
-        dot.classList.toggle("filled", i < currentPin.length);
+      cardLast4Input.addEventListener("input", function () {
+        cardLast4Input.value = cardLast4Input.value.replace(/[^0-9]/g, "").slice(0, 4);
+        continueToPinBtn.disabled = cardLast4Input.value.length !== 4;
       });
-    }
 
-    document.getElementById("pinPad").addEventListener("click", (e) => {
-      const btn = e.target.closest("button");
-      if (!btn) return;
+      payBtn.addEventListener("click", function () {
+        isReprintModal = false;
+        var amountNum = parseInt(cents || "0", 10) / 100;
+        document.getElementById("cardProtocolTag").textContent = payMode.value;
+        document.getElementById("cardAmountTag").textContent = formatCurrency(amountNum);
+        cardLast4Input.value = "";
+        continueToPinBtn.disabled = true;
+        showFlowStep("stepCard", false);
+      });
 
-      if (btn.dataset.pinAction === "cancel") {
-        playBeep(900, 0.05);
-        modal.classList.remove("active");
-        return;
-      }
-      if (btn.dataset.pinAction === "back") {
-        playBeep(1200, 0.03);
-        currentPin = currentPin.slice(0, -1);
+      continueToPinBtn.addEventListener("click", function () {
+        if (cardLast4Input.value.length !== 4) return;
+        currentCard.last4 = cardLast4Input.value;
+        var amountNum = parseInt(cents || "0", 10) / 100;
+        document.getElementById("pinProtocolTag").textContent = payMode.value;
+        document.getElementById("pinAmountTag").textContent = formatCurrency(amountNum);
+        pinCardSummary.textContent = "Tarjeta: " + currentCard.brand + " " + currentCard.type + " **** " + currentCard.last4;
+        currentPin = "";
         updatePinDots();
-        return;
-      }
-      if (btn.dataset.pin && currentPin.length < 4) {
-        playBeep(1750, 0.035);
-        currentPin += btn.dataset.pin;
-        updatePinDots();
-        if (currentPin.length === 4) {
-          setTimeout(() => runServerProcess(currentPin), 220);
+        showFlowStep("stepPin", false);
+      });
+
+      document.getElementById("cancelCardBtn").addEventListener("click", function () {
+        modal.className = "modal";
+      });
+
+      function updatePinDots() {
+        var dots = document.querySelectorAll("#pinDots .pin-dot");
+        for (var i = 0; i < dots.length; i++) {
+          dots[i].className = i < currentPin.length ? "pin-dot filled" : "pin-dot";
         }
       }
-    });
 
-    const sleep = (ms) => new Promise(res => setTimeout(res, ms));
-
-    async function runServerProcess(pinCode) {
-      showFlowStep("stepServer");
-      const logBox = document.getElementById("serverLog");
-      const bar = document.getElementById("serverProgress");
-      const heading = document.getElementById("serverHeading");
-
-      logBox.innerHTML = "";
-      bar.style.width = "10%";
-      heading.textContent = "Leyendo chip EMV...";
-
-      const arqc = generateHex(16);
-      const authCode = String(Math.floor(100000 + Math.random() * 900000));
-      const isDeclined = pinCode === "0000";
-
-      const steps = [
-        { pct: "22%", head: "Leyendo chip EMV...", text: `> ${currentCard.brand} ****${currentCard.last4} (${payMode.value})`, delay: 450 },
-        { pct: "42%", head: "Cifrando transacción...", text: `> ARQC: ${arqc}`, delay: 500 },
-        { pct: "62%", head: "Conectando al servidor...", text: "> Handshake TLS 1.3 con host.pos-net:443...", delay: 650 },
-        { pct: "80%", head: "Enviando solicitud...", text: "> TX ISO 8583 [MTI 0200] · PIN Block cifrado", delay: 650 },
-        { pct: "94%", head: "Esperando respuesta...", text: "> Validando autorización con banco emisor...", delay: 700 }
-      ];
-
-      for (const st of steps) {
-        bar.style.width = st.pct;
-        heading.textContent = st.head;
-        const line = document.createElement("div");
-        line.textContent = st.text;
-        logBox.appendChild(line);
-        await sleep(st.delay);
-      }
-
-      bar.style.width = "100%";
-
-      if (isDeclined) {
-        const errLine = document.createElement("div");
-        errLine.className = "log-err";
-        errLine.textContent = "> RX [55] DECLINED · NIP INCORRECTO";
-        logBox.appendChild(errLine);
-        playErrorSound();
-        await sleep(650);
-        showFlowStep("stepDeclined");
-        return;
-      }
-
-      const okLine = document.createElement("div");
-      okLine.className = "log-ok";
-      okLine.textContent = `> RX [00] APPROVED · AUTH #${authCode}`;
-      logBox.appendChild(okLine);
-      playSuccessSound();
-      await sleep(600);
-
-      const sale = {
-        folio: String(Math.floor(100000000 + Math.random() * 900000000)),
-        authCode,
-        arqc: "************" + arqc.slice(-4),
-        fecha: formatTicketDate(),
-        alumno: config.studentName,
-        metodo: payMode.value,
-        cardBrand: currentCard.brand,
-        cardType: currentCard.type,
-        cardLast4: currentCard.last4,
-        montoNumero: parseInt(cents || "0", 10) / 100,
-        propina: 0,
-        estado: "APROBADA",
-        synced: false
-      };
-
-      lastSale = sale;
-      salesHistory.unshift(sale);
-      localStorage.setItem(STORAGE_HISTORY, JSON.stringify(salesHistory));
-
-      lastTicketText = buildTicketText(sale);
-      modalTitle.textContent = "Operación Aprobada";
-      ticketPreview.textContent = lastTicketText;
-      showFlowStep("stepTicket", true);
-
-      if (config.autoPrintRawBT) {
-        modalStatus.textContent = "Imprimiendo ticket en terminal...";
-        printViaRawBT(sale);
-      }
-
-      if (config.webhookUrl) {
-        const ok = await syncSaleToSheets(sale);
-        sale.synced = ok;
-        localStorage.setItem(STORAGE_HISTORY, JSON.stringify(salesHistory));
-        modalStatus.textContent = ok
-          ? "Impreso y registrado en Google Sheets"
-          : "Guardado en local (reintenta en Historial)";
-      } else if (!config.autoPrintRawBT) {
-        modalStatus.textContent = "Guardado en historial local";
-      }
-    }
-
-    document.getElementById("retryPinBtn").addEventListener("click", () => {
-      currentPin = "";
-      updatePinDots();
-      showFlowStep("stepPin");
-    });
-
-    document.getElementById("closeDeclinedBtn").addEventListener("click", () => {
-      modal.classList.remove("active");
-    });
-
-    async function syncSaleToSheets(sale) {
-      if (!config.webhookUrl) return false;
-      try {
-        const res = await fetch(config.webhookUrl, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(sale)
+      var pinKeys = document.querySelectorAll("#pinPad .pin-key");
+      for (var pk = 0; pk < pinKeys.length; pk++) {
+        pinKeys[pk].addEventListener("click", function () {
+          var action = this.getAttribute("data-pin-action");
+          var val = this.getAttribute("data-pin");
+          if (action === "cancel") {
+            modal.className = "modal";
+            return;
+          }
+          if (action === "back") {
+            currentPin = currentPin.slice(0, -1);
+            updatePinDots();
+            return;
+          }
+          if (val && currentPin.length < 4) {
+            currentPin += val;
+            updatePinDots();
+            if (currentPin.length === 4) {
+              setTimeout(function () { runServerProcess(currentPin); }, 200);
+            }
+          }
         });
-        if (!res.ok) return false;
-        const json = await res.json();
-        return json.status === "ok";
-      } catch {
-        return false;
-      }
-    }
-
-    function renderHistory() {
-      const list = document.getElementById("historyList");
-      const total = salesHistory.reduce((acc, s) => acc + Number(s.montoNumero || 0), 0);
-      const pending = salesHistory.filter(s => !s.synced).length;
-
-      document.getElementById("summaryTotal").textContent = formatCurrency(total);
-      document.getElementById("summaryCount").textContent = `${salesHistory.length} ventas`;
-      document.getElementById("summaryPending").textContent = `${pending} sin sincronizar`;
-
-      list.innerHTML = "";
-      if (salesHistory.length === 0) {
-        const empty = document.createElement("p");
-        empty.className = "hint";
-        empty.style.textAlign = "center";
-        empty.style.marginTop = "20px";
-        empty.textContent = "Aún no hay operaciones registradas.";
-        list.appendChild(empty);
-        return;
       }
 
-      salesHistory.forEach((sale, idx) => {
-        const card = document.createElement("div");
-        card.className = "sale-item";
+      function syncSaleToSheets(sale, cb) {
+        if (!config.webhookUrl) { if (cb) cb(false); return; }
+        try {
+          var xhr = new XMLHttpRequest();
+          xhr.open("POST", config.webhookUrl, true);
+          xhr.setRequestHeader("Content-Type", "text/plain;charset=utf-8");
+          xhr.onreadystatechange = function () {
+            if (xhr.readyState === 4) {
+              var ok = false;
+              try {
+                var json = JSON.parse(xhr.responseText);
+                ok = json && json.status === "ok";
+              } catch (e) {}
+              if (cb) cb(ok);
+            }
+          };
+          xhr.onerror = function () { if (cb) cb(false); };
+          xhr.send(JSON.stringify(sale));
+        } catch (e) {
+          if (cb) cb(false);
+        }
+      }
 
-        const meta = document.createElement("div");
-        meta.className = "sale-meta";
+      function runServerProcess(pinCode) {
+        showFlowStep("stepServer", false);
+        var logBox = document.getElementById("serverLog");
+        var bar = document.getElementById("serverProgress");
+        var heading = document.getElementById("serverHeading");
 
-        const title = document.createElement("div");
-        title.className = "sale-title";
-        title.textContent = `${sale.folio} · ${sale.cardBrand || "VISA"} ****${sale.cardLast4 || "3711"}`;
+        logBox.innerHTML = "";
+        bar.style.width = "15%";
+        heading.textContent = "Leyendo chip EMV...";
 
-        const dateLine = document.createElement("div");
-        dateLine.textContent = `${sale.fecha} · AUTH ${sale.authCode || "------"}`;
+        var arqc = generateHex(16);
+        var authCode = String(Math.floor(100000 + Math.random() * 900000));
+        var isDeclined = pinCode === "0000";
 
-        const studentLine = document.createElement("div");
-        studentLine.textContent = `${sale.alumno} · ${sale.metodo}`;
+        var steps = [
+          { pct: "25%", head: "Leyendo chip EMV...", text: "> " + currentCard.brand + " ****" + currentCard.last4 + " (" + payMode.value + ")" },
+          { pct: "50%", head: "Cifrando transacción...", text: "> ARQC: " + arqc },
+          { pct: "75%", head: "Conectando al servidor...", text: "> TX ISO 8583 [MTI 0200] · PIN cifrado" },
+          { pct: "95%", head: "Esperando respuesta...", text: "> Validando autorización con banco emisor..." }
+        ];
 
-        meta.appendChild(title);
-        meta.appendChild(dateLine);
-        meta.appendChild(studentLine);
+        var idx = 0;
+        function nextStep() {
+          if (idx < steps.length) {
+            var st = steps[idx];
+            bar.style.width = st.pct;
+            heading.textContent = st.head;
+            var div = document.createElement("div");
+            div.textContent = st.text;
+            logBox.appendChild(div);
+            idx++;
+            setTimeout(nextStep, 500);
+            return;
+          }
 
-        const right = document.createElement("div");
-        right.className = "sale-right";
+          bar.style.width = "100%";
+          if (isDeclined) {
+            var errLine = document.createElement("div");
+            errLine.className = "log-err";
+            errLine.textContent = "> RX [55] DECLINED · NIP INCORRECTO";
+            logBox.appendChild(errLine);
+            setTimeout(function () { showFlowStep("stepDeclined", false); }, 600);
+            return;
+          }
 
-        const amt = document.createElement("div");
-        amt.className = "sale-amount";
-        amt.textContent = formatCurrency(sale.montoNumero);
+          var okLine = document.createElement("div");
+          okLine.className = "log-ok";
+          okLine.textContent = "> RX [00] APPROVED · AUTH #" + authCode;
+          logBox.appendChild(okLine);
 
-        const pill = document.createElement("span");
-        pill.className = `sync-pill ${sale.synced ? "sync-ok" : "sync-local"}`;
-        pill.textContent = sale.synced ? "Sheets OK" : (config.webhookUrl ? "Reintentar" : "Solo local");
+          setTimeout(function () {
+            var sale = {
+              folio: String(Math.floor(100000000 + Math.random() * 900000000)),
+              authCode: authCode,
+              arqc: "************" + arqc.slice(-4),
+              fecha: formatTicketDate(),
+              alumno: config.studentName,
+              metodo: payMode.value,
+              cardBrand: currentCard.brand,
+              cardType: currentCard.type,
+              cardLast4: currentCard.last4,
+              montoNumero: parseInt(cents || "0", 10) / 100,
+              propina: 0,
+              estado: "APROBADA",
+              synced: false
+            };
 
-        if (!sale.synced && config.webhookUrl) {
-          pill.addEventListener("click", async (e) => {
-            e.stopPropagation();
-            pill.textContent = "Enviando...";
-            const ok = await syncSaleToSheets(sale);
-            salesHistory[idx].synced = ok;
-            localStorage.setItem(STORAGE_HISTORY, JSON.stringify(salesHistory));
-            renderHistory();
-          });
+            lastSale = sale;
+            salesHistory.unshift(sale);
+            safeSet(STORAGE_HISTORY, JSON.stringify(salesHistory));
+
+            modalTitle.textContent = "Operación Aprobada";
+            ticketPreview.textContent = buildTicketText(sale);
+            showFlowStep("stepTicket", true);
+
+            if (config.autoPrintRawBT) {
+              modalStatus.textContent = "Imprimiendo ticket en terminal...";
+              printViaRawBT(sale);
+            } else {
+              modalStatus.textContent = "Guardado en historial local";
+            }
+
+            if (config.webhookUrl) {
+              syncSaleToSheets(sale, function (ok) {
+                sale.synced = ok;
+                safeSet(STORAGE_HISTORY, JSON.stringify(salesHistory));
+                modalStatus.textContent = ok ? "Impreso y registrado en Google Sheets" : "Guardado en local";
+              });
+            }
+          }, 500);
+        }
+        nextStep();
+      }
+
+      document.getElementById("retryPinBtn").addEventListener("click", function () {
+        currentPin = "";
+        updatePinDots();
+        showFlowStep("stepPin", false);
+      });
+
+      document.getElementById("closeDeclinedBtn").addEventListener("click", function () {
+        modal.className = "modal";
+      });
+
+      function renderHistory() {
+        var list = document.getElementById("historyList");
+        var total = 0;
+        var pending = 0;
+        for (var i = 0; i < salesHistory.length; i++) {
+          total += Number(salesHistory[i].montoNumero || 0);
+          if (!salesHistory[i].synced) pending++;
         }
 
-        right.appendChild(amt);
-        right.appendChild(pill);
-        card.appendChild(meta);
-        card.appendChild(right);
+        document.getElementById("summaryTotal").textContent = formatCurrency(total);
+        document.getElementById("summaryCount").textContent = salesHistory.length + " ventas";
+        document.getElementById("summaryPending").textContent = pending + " sin sincronizar";
 
-        card.addEventListener("click", () => {
-          isReprintModal = true;
-          lastSale = sale;
-          lastTicketText = buildTicketText(sale);
-          modalTitle.textContent = `Reimpresión ${sale.folio}`;
-          modalStatus.textContent = sale.synced ? "Sincronizado en Sheets" : "Registro local";
-          ticketPreview.textContent = lastTicketText;
-          showFlowStep("stepTicket", true);
-        });
+        list.innerHTML = "";
+        if (salesHistory.length === 0) {
+          list.innerHTML = '<p class="hint" style="text-align:center;margin-top:20px;">Aún no hay operaciones registradas.</p>';
+          return;
+        }
 
-        list.appendChild(card);
+        for (var j = 0; j < salesHistory.length; j++) {
+          (function (sale) {
+            var card = document.createElement("div");
+            card.className = "sale-item";
+            card.innerHTML =
+              '<div class="sale-meta">' +
+                '<div class="sale-title">' + sale.folio + ' · ' + (sale.cardBrand || "VISA") + ' ****' + (sale.cardLast4 || "3711") + '</div>' +
+                '<div>' + sale.fecha + ' · AUTH ' + (sale.authCode || "------") + '</div>' +
+                '<div>' + sale.alumno + '</div>' +
+              '</div>' +
+              '<div class="sale-right">' +
+                '<div class="sale-amount">' + formatCurrency(sale.montoNumero) + '</div>' +
+                '<span class="sync-pill ' + (sale.synced ? "sync-ok" : "sync-local") + '">' + (sale.synced ? "Sheets OK" : "Local") + '</span>' +
+              '</div>';
+
+            card.addEventListener("click", function () {
+              isReprintModal = true;
+              lastSale = sale;
+              modalTitle.textContent = "Reimpresión " + sale.folio;
+              modalStatus.textContent = sale.synced ? "Sincronizado en Sheets" : "Registro local";
+              ticketPreview.textContent = buildTicketText(sale);
+              showFlowStep("stepTicket", true);
+            });
+            list.appendChild(card);
+          })(salesHistory[j]);
+        }
+      }
+
+      document.getElementById("exportCsvBtn").addEventListener("click", function () {
+        if (!salesHistory.length) return alert("No hay ventas para exportar.");
+        var lines = ["Fecha,Operador,Transaccion,AuthCode,Tarjeta,Monto"];
+        for (var i = 0; i < salesHistory.length; i++) {
+          var s = salesHistory[i];
+          lines.push('"' + s.fecha + '","' + s.alumno + '",' + s.folio + ',' + (s.authCode || "") + ',"' + (s.cardBrand || "VISA") + ' ****' + (s.cardLast4 || "3711") + '",' + Number(s.montoNumero || 0).toFixed(2));
+        }
+        var blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "corte-pos.csv";
+        a.click();
       });
-    }
 
-    document.getElementById("exportCsvBtn").addEventListener("click", () => {
-      if (!salesHistory.length) return alert("No hay ventas para exportar.");
-      const rows = [
-        ["Fecha", "Operador", "Transaccion", "AuthCode", "Tarjeta", "Protocolo", "Monto", "Estado", "Sincronizado"],
-        ...salesHistory.map(s => [
-          `"${s.fecha}"`, `"${s.alumno}"`, s.folio, s.authCode || "",
-          `"${s.cardBrand || "VISA"} ${s.cardType || "DEBITO"} ****${s.cardLast4 || "3711"}"`,
-          `"${s.metodo}"`, s.montoNumero.toFixed(2), `"${s.estado}"`, s.synced ? "SI" : "NO"
-        ])
-      ];
-      const blob = new Blob([rows.map(r => r.join(",")).join("\n")], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `corte-pos-${new Date().toISOString().slice(0, 10)}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-    });
+      document.getElementById("clearHistoryBtn").addEventListener("click", function () {
+        if (!confirm("¿Borrar el historial guardado?")) return;
+        salesHistory = [];
+        safeRemove(STORAGE_HISTORY);
+        renderHistory();
+      });
 
-    document.getElementById("clearHistoryBtn").addEventListener("click", () => {
-      if (!confirm("¿Borrar el historial guardado en este dispositivo?")) return;
-      salesHistory = [];
-      localStorage.removeItem(STORAGE_HISTORY);
-      renderHistory();
-    });
+      studentNameInput.value = config.studentName || "Caja 01";
+      webhookUrlInput.value = config.webhookUrl || "";
+      autoPrintRawBtInput.checked = Boolean(config.autoPrintRawBT);
 
-    studentNameInput.value = config.studentName;
-    webhookUrlInput.value = config.webhookUrl;
-    autoPrintRawBtInput.checked = Boolean(config.autoPrintRawBT);
-
-    document.getElementById("saveConfigBtn").addEventListener("click", () => {
-      config.studentName = studentNameInput.value.trim() || "Caja 01";
-      config.webhookUrl = webhookUrlInput.value.trim();
-      config.autoPrintRawBT = autoPrintRawBtInput.checked;
-      localStorage.setItem(STORAGE_CONFIG, JSON.stringify(config));
-      updateScreen();
-      alert("Configuración guardada.");
-    });
-
-    const PRINTER_SERVICE_UUID = "000018f0-0000-1000-8000-00805f9b34fb";
-    const PRINTER_CHAR_UUID = "00002af1-0000-1000-8000-00805f9b34fb";
-
-    btConnectBtn.addEventListener("click", async () => {
-      if (!navigator.bluetooth) {
-        return alert("Web Bluetooth requiere Chrome en Android/PC bajo HTTPS o localhost.");
-      }
-      try {
-        const device = await navigator.bluetooth.requestDevice({
-          filters: [{ services: [PRINTER_SERVICE_UUID] }],
-          optionalServices: [PRINTER_SERVICE_UUID]
-        });
-        const server = await device.gatt.connect();
-        const service = await server.getPrimaryService(PRINTER_SERVICE_UUID);
-        btCharacteristic = await service.getCharacteristic(PRINTER_CHAR_UUID);
-        btConnectBtn.textContent = "BT Listo";
-        btConnectBtn.classList.add("connected");
-        statusBtIcon.classList.remove("bt-off");
-        statusBtIcon.classList.add("bt-on");
-      } catch (err) {
-        alert("No se pudo conectar la impresora: " + err.message);
-      }
-    });
-
-    async function sendEscPosBluetooth(sale) {
-      if (!btCharacteristic) return alert("Primero conecta la impresora térmica Bluetooth.");
-      if (!sale) return;
-      const payload = buildEscPosBytes(sale);
-      for (let i = 0; i < payload.length; i += 100) {
-        await btCharacteristic.writeValue(payload.slice(i, i + 100));
-      }
-    }
-
-    document.getElementById("printRawBtBtn").addEventListener("click", () => printViaRawBT(lastSale));
-    document.getElementById("printBtBtn").addEventListener("click", () => sendEscPosBluetooth(lastSale));
-    document.getElementById("printWebBtn").addEventListener("click", () => window.print());
-    document.getElementById("closeModalBtn").addEventListener("click", () => {
-      if (!isReprintModal) {
-        cents = "";
+      document.getElementById("saveConfigBtn").addEventListener("click", function () {
+        config.studentName = studentNameInput.value.replace(/^\s+|\s+$/g, "") || "Caja 01";
+        config.webhookUrl = webhookUrlInput.value.replace(/^\s+|\s+$/g, "");
+        config.autoPrintRawBT = autoPrintRawBtInput.checked;
+        safeSet(STORAGE_CONFIG, JSON.stringify(config));
         updateScreen();
-      }
-      modal.classList.remove("active");
-    });
+        alert("Configuración guardada.");
+      });
 
-    updateScreen();
+      document.getElementById("printRawBtBtn").addEventListener("click", function () { printViaRawBT(lastSale); });
+      document.getElementById("printWebBtn").addEventListener("click", function () { window.print(); });
+      document.getElementById("closeModalBtn").addEventListener("click", function () {
+        if (!isReprintModal) {
+          cents = "";
+          updateScreen();
+        }
+        modal.className = "modal";
+      });
+
+      updateScreen();
+    })();
   </script>
 </body>
 </html>
