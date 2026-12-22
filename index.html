@@ -6,7 +6,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#020617">
-  <title>POS Terminal Web v8.2</title>
+  <title>POS Terminal Web v8.3</title>
   <link rel="manifest" href="manifest.json">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
@@ -102,8 +102,6 @@
       font-weight: 600;
       cursor: pointer;
     }
-    .mini-btn.bt { background: #2563eb; border-color: #2563eb; }
-    .mini-btn.connected { background: #059669; border-color: #059669; }
 
     .tabs {
       display: flex;
@@ -397,7 +395,7 @@
       margin: 8px 0;
       white-space: pre-wrap;
       line-height: 1.35;
-      max-height: 240px;
+      max-height: 220px;
       overflow-y: auto;
     }
 
@@ -410,6 +408,7 @@
     .btn-action:disabled { opacity: 0.45; }
     .btn-primary { background: #10b981; color: #022c22; }
     .btn-rawbt { background: #059669; color: #fff; }
+    .btn-copy { background: #2563eb; color: #fff; }
     .btn-web-print { background: #0f172a; color: #fff; }
     .btn-cancel { background: #334155; color: #f8fafc; }
     .btn-close { background: #e2e8f0; color: #0f172a; }
@@ -452,7 +451,7 @@
           <span class="dot-live"></span>
           <span class="badge">POS PAY</span>
         </div>
-        <span style="font-size:11px;color:#94a3b8;">v8.2 POS</span>
+        <span style="font-size:11px;color:#94a3b8;">v8.3 POS</span>
       </header>
 
       <nav class="tabs">
@@ -574,7 +573,7 @@
           </label>
           <button type="button" id="saveConfigBtn" class="save-btn">Guardar configuración</button>
           <p class="hint">
-            Versión de alta compatibilidad para terminales POS Android. Con <strong>RawBT</strong> instalado, el ticket saldrá directo por la impresora interna de 58 mm.
+            Versión v8.3 para terminales POS Android. Usa enlace nativo <strong>intent://</strong> para abrir RawBT y permite copiar el ticket al portapapeles.
           </p>
         </div>
       </section>
@@ -668,6 +667,7 @@
         <pre id="ticketPreview" class="ticket"></pre>
         <div class="modal-actions">
           <button type="button" id="printRawBtBtn" class="btn-action btn-rawbt">Imprimir en Interna (RawBT)</button>
+          <button type="button" id="copyTicketBtn" class="btn-action btn-copy">Copiar texto del ticket</button>
           <button type="button" id="printWebBtn" class="btn-action btn-web-print">Imprimir / PDF (58mm)</button>
           <button type="button" id="closeModalBtn" class="btn-action btn-close">Finalizar</button>
         </div>
@@ -909,11 +909,41 @@
         if (!sale) return;
         try {
           var b64 = buildEscPosBase64(sale);
-          window.location.href = "rawbt:base64," + b64;
-        } catch (e) {}
+          var intentUrl = "intent:base64," + b64 + "#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;";
+          var a = document.createElement("a");
+          a.href = intentUrl;
+          document.body.appendChild(a);
+          a.click();
+          setTimeout(function () {
+            if (a.parentNode) a.parentNode.removeChild(a);
+          }, 500);
+        } catch (e) {
+          alert("Error al enviar a RawBT: " + e.message);
+        }
       }
 
-      // Eventos de pestañas
+      function copyTicketText() {
+        var text = ticketPreview.textContent || "";
+        if (!text) return;
+        try {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.top = "0";
+          ta.style.left = "0";
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          var ok = document.execCommand("copy");
+          document.body.removeChild(ta);
+          modalStatus.textContent = ok
+            ? "Ticket copiado. Pégalo en RawBT."
+            : "Selecciona y copia el texto manualmente.";
+        } catch (e) {
+          alert("No se pudo copiar automáticamente.");
+        }
+      }
+
       var tabBtns = document.querySelectorAll(".tab-btn");
       for (var t = 0; t < tabBtns.length; t++) {
         tabBtns[t].addEventListener("click", function () {
@@ -925,7 +955,6 @@
       document.getElementById("hwHomeBtn").addEventListener("click", function () { switchTab("protocolView"); });
       document.getElementById("hwHistoryBtn").addEventListener("click", function () { switchTab("historyView"); });
 
-      // Protocolos
       var protoCards = document.querySelectorAll(".protocol-card");
       for (var p = 0; p < protoCards.length; p++) {
         protoCards[p].addEventListener("click", function () {
@@ -934,7 +963,6 @@
         });
       }
 
-      // Teclado numérico
       var keys = document.querySelectorAll("#keypad .key");
       for (var k = 0; k < keys.length; k++) {
         keys[k].addEventListener("click", function () {
@@ -950,7 +978,6 @@
         });
       }
 
-      // Selección de tarjeta
       var brandBtns = document.querySelectorAll("#brandChips .chip-btn");
       for (var b = 0; b < brandBtns.length; b++) {
         brandBtns[b].addEventListener("click", function () {
@@ -1130,7 +1157,7 @@
             showFlowStep("stepTicket", true);
 
             if (config.autoPrintRawBT) {
-              modalStatus.textContent = "Imprimiendo ticket en terminal...";
+              modalStatus.textContent = "Enviando ticket a RawBT...";
               printViaRawBT(sale);
             } else {
               modalStatus.textContent = "Guardado en historial local";
@@ -1241,6 +1268,7 @@
       });
 
       document.getElementById("printRawBtBtn").addEventListener("click", function () { printViaRawBT(lastSale); });
+      document.getElementById("copyTicketBtn").addEventListener("click", copyTicketText);
       document.getElementById("printWebBtn").addEventListener("click", function () { window.print(); });
       document.getElementById("closeModalBtn").addEventListener("click", function () {
         if (!isReprintModal) {
