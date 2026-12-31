@@ -1,0 +1,1746 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#0b0c10">
+  <title>M7 HOLDING GROUP — POS Terminal v8.7</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+
+    html, body {
+      height: 100%;
+      background: #0b0c10;
+      color: #f8fafc;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .terminal-shell {
+      width: 100%;
+      max-width: 420px;
+      min-height: 100vh;
+      background: #121317;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    @media (min-width: 520px) {
+      body { padding: 18px; }
+      .terminal-shell {
+        min-height: 760px;
+        max-height: 860px;
+        border-radius: 28px;
+        border: 8px solid #1d1f26;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78);
+      }
+    }
+
+    .status-bar {
+      background: #0b0c10;
+      color: #e2e8f0;
+      padding: 7px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      border-bottom: 1px solid #262933;
+    }
+
+    .status-left { display: flex; align-items: center; }
+    .carrier-tag { font-size: 11px; color: #94a3b8; margin-left: 8px; }
+    .status-icons { display: flex; align-items: center; }
+    .battery-wrap { display: flex; align-items: center; font-size: 11px; margin-left: 8px; }
+    .battery-body {
+      width: 20px; height: 10px;
+      border: 1px solid #e2e8f0; border-radius: 2px;
+      padding: 1px; margin-left: 4px;
+    }
+    .battery-fill { height: 100%; width: 94%; background: #d4af37; }
+
+    .terminal-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 12px 14px;
+      overflow-y: auto;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #262933;
+    }
+
+    .brand-title { display: flex; align-items: center; }
+    .dot-live {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #d4af37; margin-right: 8px;
+      box-shadow: 0 0 8px rgba(212, 175, 55, 0.65);
+    }
+    .badge {
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: 0.9px;
+      color: #f3d266;
+    }
+    .brand-sub {
+      font-size: 9px;
+      letter-spacing: 0.8px;
+      color: #c9a646;
+      margin-top: 2px;
+      text-transform: uppercase;
+    }
+
+    .mini-btn {
+      background: #1d1f26;
+      color: #f8fafc;
+      border: 1px solid #353945;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tabs {
+      display: flex;
+      margin: 10px 0 12px;
+      background: #0b0c10;
+      padding: 4px;
+      border-radius: 10px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      background: transparent;
+      color: #94a3b8;
+      border: none;
+      padding: 8px 2px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: #262933; color: #f3d266; }
+
+    .view { display: none; flex: 1; flex-direction: column; }
+    .view.active { display: flex; }
+
+    .protocol-header { text-align: center; margin-bottom: 10px; }
+    .protocol-header h2 { font-size: 18px; color: #f8fafc; }
+    .protocol-header p { font-size: 11px; color: #d4af37; margin-top: 3px; letter-spacing: 0.5px; }
+
+    .protocol-group-label {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: #f3d266;
+      text-transform: uppercase;
+      margin: 10px 0 6px 2px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid #262933;
+    }
+
+    .protocol-card {
+      width: 100%;
+      background: #1d1f26;
+      border: 1px solid #353945;
+      color: #f8fafc;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      text-align: left;
+    }
+    .protocol-name { font-size: 15px; font-weight: 700; }
+    .protocol-sub { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+    .protocol-status {
+      font-size: 10px; font-weight: 700; padding: 4px 8px;
+      border-radius: 12px; background: #3b2f0b; color: #f3d266;
+      margin-left: 8px; white-space: nowrap;
+      border: 1px solid #6b5414;
+    }
+
+    .screen {
+      background: #1d1f26;
+      border: 1px solid #2c303a;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      text-align: right;
+    }
+
+    .student-tag { text-align: left; font-size: 12px; color: #94a3b8; margin-bottom: 8px; }
+    .mode-select {
+      width: 100%; background: #121317; color: #f8fafc;
+      border: 1px solid #353945; border-radius: 8px;
+      padding: 8px 10px; margin-bottom: 10px; font-size: 13px;
+    }
+    .amount-label { color: #94a3b8; font-size: 12px; text-transform: uppercase; }
+    .amount { font-size: 36px; font-weight: 700; margin-top: 3px; word-break: break-all; color: #f3d266; }
+
+    .keypad {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .key {
+      width: 31.5%;
+      margin-bottom: 9px;
+      background: #262933;
+      color: #f8fafc;
+      border: 1px solid #353945;
+      border-radius: 12px;
+      padding: 15px 0;
+      font-size: 20px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .key:active { background: #353945; }
+    .key.clear { background: #7f1d1d; color: #fecaca; border-color: #991b1b; }
+
+    .pay-btn {
+      margin-top: auto;
+      width: 100%;
+      background: linear-gradient(135deg, #e5c158, #b8860b);
+      color: #0b0c10;
+      border: none;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      text-transform: uppercase;
+    }
+    .pay-btn:disabled { opacity: 0.4; }
+
+    .summary-card {
+      background: #1d1f26; border-radius: 14px; padding: 13px;
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;
+    }
+    .summary-total { font-size: 22px; font-weight: 800; color: #f3d266; }
+    .summary-sub { font-size: 12px; color: #94a3b8; }
+    .history-actions { display: flex; justify-content: space-between; margin-bottom: 10px; }
+    .history-actions button { width: 48.5%; }
+    .history-list { flex: 1; overflow-y: auto; }
+
+    .sale-item {
+      background: #1d1f26; border-radius: 12px; padding: 11px; margin-bottom: 8px;
+      display: flex; justify-content: space-between; align-items: center; cursor: pointer;
+      border: 1px solid transparent;
+    }
+    .sale-item.cancelled { opacity: 0.65; border-color: #7f1d1d; }
+    .sale-item.selected { border-color: #ef4444; background: #26171a; }
+    .sale-meta { font-size: 12px; color: #94a3b8; line-height: 1.4; }
+    .sale-title { color: #f8fafc; font-size: 13px; font-weight: 700; }
+    .sale-right { text-align: right; }
+    .sale-amount { font-weight: 800; font-size: 15px; color: #f3d266; }
+    .sale-amount.cancelled { text-decoration: line-through; color: #f87171; }
+
+    .sync-pill {
+      display: inline-block; margin-top: 4px; padding: 2px 7px;
+      border-radius: 10px; font-size: 10px; font-weight: 700;
+    }
+    .sync-ok { background: #064e3b; color: #6ee7b7; }
+    .sync-local { background: #451a03; color: #fcd34d; }
+    .sync-cancel { background: #7f1d1d; color: #fecaca; }
+
+    .cancel-box {
+      background: #1d1f26;
+      border: 1px solid #353945;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .cancel-form {
+      background: #1d1f26;
+      border: 1px solid #7f1d1d;
+      border-radius: 14px;
+      padding: 13px;
+      margin-top: 8px;
+      display: none;
+    }
+    .cancel-form.active { display: block; }
+    .cancel-selected-info {
+      background: #121317;
+      border: 1px solid #353945;
+      border-radius: 8px;
+      padding: 9px;
+      font-size: 12px;
+      color: #e2e8f0;
+      margin-bottom: 10px;
+      line-height: 1.45;
+    }
+    .cancel-error {
+      color: #f87171;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: none;
+    }
+    .btn-danger {
+      width: 100%;
+      background: #dc2626;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 12px;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      text-transform: uppercase;
+    }
+    .btn-danger:disabled { opacity: 0.45; }
+
+    .config-card { background: #1d1f26; border-radius: 14px; padding: 15px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; color: #94a3b8; margin-bottom: 5px; font-weight: 600; }
+    .field input[type="text"],
+    .field input[type="tel"],
+    .field input[type="url"] {
+      width: 100%; background: #121317; color: #f8fafc;
+      border: 1px solid #353945; border-radius: 8px; padding: 10px; font-size: 14px;
+    }
+
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #121317;
+      border: 1px solid #353945;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+    .toggle-row input { width: 18px; height: 18px; }
+
+    .save-btn {
+      width: 100%; background: #d4af37; color: #0b0c10;
+      border: none; border-radius: 10px; padding: 11px;
+      font-weight: 800; cursor: pointer; margin-bottom: 10px;
+    }
+    .hint { font-size: 12px; color: #94a3b8; line-height: 1.45; }
+
+    .android-navbar {
+      background: #0b0c10; border-top: 1px solid #262933;
+      padding: 10px 36px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .nav-hw-btn {
+      background: transparent; border: none; color: #94a3b8;
+      cursor: pointer; padding: 4px 12px; font-size: 18px;
+    }
+
+    .modal {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(11, 12, 16, 0.92);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal.active { display: flex; }
+
+    .modal-card {
+      background: #121317;
+      color: #f8fafc;
+      border: 1px solid #353945;
+      width: 100%;
+      max-width: 350px;
+      max-height: 92vh;
+      overflow-y: auto;
+      border-radius: 18px;
+      padding: 18px;
+      text-align: center;
+    }
+
+    .modal-card.light {
+      background: #ffffff;
+      color: #0f172a;
+      border: none;
+    }
+
+    .flow-step { display: none; flex-direction: column; align-items: center; }
+    .flow-step.active { display: flex; }
+
+    .flow-amount { font-size: 26px; font-weight: 800; color: #f3d266; margin: 6px 0; }
+    .flow-sub { font-size: 12px; color: #94a3b8; margin-bottom: 8px; }
+
+    .chip-group {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .chip-btn {
+      flex: 1;
+      margin: 0 3px;
+      background: #1d1f26;
+      color: #94a3b8;
+      border: 1px solid #353945;
+      border-radius: 10px;
+      padding: 10px 4px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chip-btn.active {
+      background: #3b2f0b;
+      color: #f3d266;
+      border-color: #d4af37;
+    }
+
+    .card-input-wrap { width: 100%; text-align: left; margin: 6px 0 8px; }
+    .card-input-wrap label { display: block; font-size: 12px; color: #94a3b8; margin-bottom: 5px; font-weight: 600; }
+    .card-num-input {
+      width: 100%;
+      background: #0b0c10;
+      color: #f8fafc;
+      border: 1px solid #353945;
+      border-radius: 10px;
+      padding: 11px;
+      font-size: 18px;
+      font-weight: 800;
+      text-align: center;
+      letter-spacing: 2px;
+    }
+    .card-exp-input {
+      width: 100%;
+      background: #0b0c10;
+      color: #f8fafc;
+      border: 1px solid #353945;
+      border-radius: 10px;
+      padding: 11px;
+      font-size: 18px;
+      font-weight: 800;
+      text-align: center;
+      letter-spacing: 4px;
+    }
+
+    .auth-dots { display: flex; justify-content: center; margin: 10px 0; }
+    .auth-dot {
+      width: 15px; height: 15px; border-radius: 50%;
+      border: 2px solid #475569; margin: 0 6px;
+    }
+    .auth-dot.filled { background: #d4af37; border-color: #d4af37; }
+    .auth-dot.hidden { display: none; }
+
+    .pin-pad {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      margin-top: 6px;
+    }
+    .pin-key {
+      width: 31%;
+      margin-bottom: 8px;
+      background: #1d1f26; color: #f8fafc; border: 1px solid #353945;
+      border-radius: 10px; padding: 13px 0; font-size: 18px; font-weight: 700; cursor: pointer;
+    }
+
+    .progress-track {
+      width: 100%; height: 6px; background: #1d1f26;
+      border-radius: 6px; overflow: hidden; margin: 10px 0;
+    }
+    .progress-bar { height: 100%; width: 0%; background: #d4af37; }
+
+    .server-log {
+      width: 100%;
+      background: #0b0c10;
+      border: 1px solid #262933;
+      border-radius: 10px;
+      padding: 10px;
+      font-family: monospace;
+      font-size: 11px;
+      color: #f3d266;
+      text-align: left;
+      min-height: 110px;
+      line-height: 1.5;
+    }
+    .log-ok { color: #34d399; }
+    .log-err { color: #f87171; }
+
+    .ticket {
+      width: 100%;
+      font-family: monospace;
+      font-size: 12px;
+      text-align: left;
+      background: #f8fafc;
+      color: #0f172a;
+      border: 1px dashed #94a3b8;
+      padding: 10px;
+      margin: 8px 0;
+      white-space: pre-wrap;
+      line-height: 1.35;
+      max-height: 190px;
+      overflow-y: auto;
+    }
+
+    .email-box {
+      width: 100%;
+      margin: 4px 0 8px;
+      text-align: left;
+    }
+    .email-input {
+      width: 100%;
+      background: #f1f5f9;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+
+    .modal-actions { width: 100%; margin-top: 6px; }
+    .btn-action {
+      width: 100%; border: none; border-radius: 10px;
+      padding: 10px; font-weight: 700; cursor: pointer; font-size: 13px;
+      margin-bottom: 7px;
+    }
+    .btn-action:disabled { opacity: 0.45; }
+    .btn-primary { background: #d4af37; color: #0b0c10; }
+    .btn-email { background: #7c3aed; color: #fff; }
+    .btn-rawbt { background: #059669; color: #fff; }
+    .btn-copy { background: #2563eb; color: #fff; }
+    .btn-web-print { background: #0f172a; color: #fff; }
+    .btn-cancel { background: #262933; color: #f8fafc; }
+    .btn-close { background: #e2e8f0; color: #0f172a; }
+
+    .result-icon {
+      width: 50px; height: 50px; border-radius: 50%;
+      line-height: 46px; font-size: 24px; font-weight: 900; margin-bottom: 8px;
+      background: rgba(239, 68, 68, 0.16); color: #f87171; border: 2px solid #ef4444;
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      #ticketPreview, #ticketPreview * { visibility: visible; }
+      #ticketPreview {
+        position: fixed; top: 0; left: 0; width: 58mm; max-height: none;
+        border: none; background: #fff; color: #000;
+        font-size: 11px; padding: 0; margin: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="terminal-shell">
+    <div class="status-bar">
+      <div class="status-left">
+        <span id="statusClock">12:00</span>
+        <span class="carrier-tag">POS-NET 4G</span>
+      </div>
+      <div class="status-icons">
+        <div class="battery-wrap">
+          <span id="batteryText">94%</span>
+          <div class="battery-body"><div id="batteryFill" class="battery-fill"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <main class="terminal-content">
+      <header class="topbar">
+        <div class="brand-title">
+          <span class="dot-live"></span>
+          <div>
+            <div class="badge">M7 HOLDING GROUP</div>
+            <div class="brand-sub">SEVEN PILLARS. ONE STANDARD.</div>
+          </div>
+        </div>
+        <span style="font-size:11px;color:#94a3b8;">v8.7 POS</span>
+      </header>
+
+      <nav class="tabs">
+        <button type="button" class="tab-btn active" data-tab="protocolView">Protocolos</button>
+        <button type="button" class="tab-btn" data-tab="posView">Terminal</button>
+        <button type="button" class="tab-btn" data-tab="cancelView">Cancelar</button>
+        <button type="button" class="tab-btn" data-tab="historyView">Historial</button>
+        <button type="button" class="tab-btn" data-tab="configView">Config</button>
+      </nav>
+
+      <section id="protocolView" class="view active">
+        <div class="protocol-header">
+          <h2>Choose Protocol</h2>
+          <p>M7 HOLDING GROUP · M0 &amp; M1</p>
+        </div>
+        <div id="protocolList">
+          <div class="protocol-group-label">M0 — Offline</div>
+
+          <button type="button" class="protocol-card" data-protocol="M0 - 201.1 Offline Preauth">
+            <div>
+              <div class="protocol-name">201.1 Offline Preauth</div>
+              <div class="protocol-sub">M0 · Autorización 4 o 6 dígitos</div>
+            </div>
+            <span class="protocol-status">M0</span>
+          </button>
+
+          <button type="button" class="protocol-card" data-protocol="M0 - 201.3 Offline">
+            <div>
+              <div class="protocol-name">201.3 Offline</div>
+              <div class="protocol-sub">M0 · Autorización 4 o 6 dígitos</div>
+            </div>
+            <span class="protocol-status">M0</span>
+          </button>
+
+          <button type="button" class="protocol-card" data-protocol="M0 - 201.5 Offline Venta Forzada">
+            <div>
+              <div class="protocol-name">201.5 Offline Venta Forzada</div>
+              <div class="protocol-sub">M0 · Autorización 4 o 6 dígitos</div>
+            </div>
+            <span class="protocol-status">M0</span>
+          </button>
+
+          <div class="protocol-group-label">M1 — Online</div>
+
+          <button type="button" class="protocol-card" data-protocol="M1 - Online 101.1 (4 dígitos)">
+            <div>
+              <div class="protocol-name">Online 101.1 (4 dígitos)</div>
+              <div class="protocol-sub">M1 · Autorización en línea 4 dígitos</div>
+            </div>
+            <span class="protocol-status">M1</span>
+          </button>
+
+          <button type="button" class="protocol-card" data-protocol="M1 - Online 101.3 (6 dígitos)">
+            <div>
+              <div class="protocol-name">Online 101.3 (6 dígitos)</div>
+              <div class="protocol-sub">M1 · Autorización en línea 6 dígitos</div>
+            </div>
+            <span class="protocol-status">M1</span>
+          </button>
+
+          <button type="button" class="protocol-card" data-protocol="M1 - Online 101.5 Preauth (4 o 6 dígitos)">
+            <div>
+              <div class="protocol-name">Online 101.5 Online Preauth</div>
+              <div class="protocol-sub">M1 · Autorización 4 o 6 dígitos</div>
+            </div>
+            <span class="protocol-status">M1</span>
+          </button>
+
+          <button type="button" class="protocol-card" data-protocol="M1 - 101.8 Online PIN/Contactless/CVV2">
+            <div>
+              <div class="protocol-name">101.8 Online PIN/Contactless/CVV2</div>
+              <div class="protocol-sub">M1 · Autorización 4 dígitos</div>
+            </div>
+            <span class="protocol-status">M1</span>
+          </button>
+        </div>
+      </section>
+
+      <section id="posView" class="view">
+        <div class="screen">
+          <div id="studentDisplay" class="student-tag">Operador: Caja 01</div>
+          <select id="payMode" class="mode-select">
+            <optgroup label="M0 — Offline">
+              <option value="M0 - 201.1 Offline Preauth">M0 - 201.1 Offline Preauth</option>
+              <option value="M0 - 201.3 Offline">M0 - 201.3 Offline</option>
+              <option value="M0 - 201.5 Offline Venta Forzada">M0 - 201.5 Offline Venta Forzada</option>
+            </optgroup>
+            <optgroup label="M1 — Online">
+              <option value="M1 - Online 101.1 (4 dígitos)">M1 - Online 101.1 (4 dígitos)</option>
+              <option value="M1 - Online 101.3 (6 dígitos)">M1 - Online 101.3 (6 dígitos)</option>
+              <option value="M1 - Online 101.5 Preauth (4 o 6 dígitos)">M1 - Online 101.5 Preauth (4 o 6 dígitos)</option>
+              <option value="M1 - 101.8 Online PIN/Contactless/CVV2">M1 - 101.8 Online PIN/Contactless/CVV2</option>
+            </optgroup>
+          </select>
+          <div class="amount-label">Total a cobrar (MXN)</div>
+          <div id="amountDisplay" class="amount">$0.00</div>
+        </div>
+
+        <div class="keypad" id="keypad">
+          <button type="button" class="key" data-val="1">1</button>
+          <button type="button" class="key" data-val="2">2</button>
+          <button type="button" class="key" data-val="3">3</button>
+          <button type="button" class="key" data-val="4">4</button>
+          <button type="button" class="key" data-val="5">5</button>
+          <button type="button" class="key" data-val="6">6</button>
+          <button type="button" class="key" data-val="7">7</button>
+          <button type="button" class="key" data-val="8">8</button>
+          <button type="button" class="key" data-val="9">9</button>
+          <button type="button" class="key clear" data-action="clear">C</button>
+          <button type="button" class="key" data-val="0">0</button>
+          <button type="button" class="key" data-action="back">&larr;</button>
+        </div>
+
+        <button type="button" id="payBtn" class="pay-btn" disabled>Cobrar</button>
+      </section>
+
+      <section id="cancelView" class="view">
+        <div class="cancel-box">
+          <div class="field" style="margin-bottom:0;">
+            <label for="cancelSearchInput">Buscar operación aprobada (folio, aprobación o últimos 4)</label>
+            <input id="cancelSearchInput" type="text" placeholder="Ej. 3711, 203644 o número de transacción">
+          </div>
+        </div>
+
+        <div id="cancelResultsList" class="history-list" style="max-height:210px;"></div>
+
+        <div id="cancelFormBox" class="cancel-form">
+          <div id="cancelSelectedInfo" class="cancel-selected-info"></div>
+
+          <div class="field">
+            <label for="cancelCardInput">Número de tarjeta (15 o 16 dígitos)</label>
+            <input id="cancelCardInput" type="tel" maxlength="19" placeholder="0000 0000 0000 0000" autocomplete="off">
+          </div>
+
+          <div class="field">
+            <label for="cancelAuthInput">Clave de aprobación (4 o 6 dígitos)</label>
+            <input id="cancelAuthInput" type="tel" maxlength="6" placeholder="Ej. 203644" autocomplete="off">
+          </div>
+
+          <div id="cancelErrorMsg" class="cancel-error"></div>
+
+          <button type="button" id="confirmCancelBtn" class="btn-danger">Confirmar Cancelación</button>
+        </div>
+      </section>
+
+      <section id="historyView" class="view">
+        <div class="summary-card">
+          <div>
+            <div class="summary-sub">Corte acumulado local</div>
+            <div id="summaryTotal" class="summary-total">$0.00</div>
+          </div>
+          <div style="text-align:right;">
+            <div id="summaryCount" class="summary-sub">0 ventas</div>
+            <div id="summaryPending" class="summary-sub">0 sin sincronizar</div>
+          </div>
+        </div>
+
+        <div class="history-actions">
+          <button type="button" id="exportCsvBtn" class="mini-btn">Exportar CSV</button>
+          <button type="button" id="clearHistoryBtn" class="mini-btn" style="color:#fca5a5;">Limpiar historial</button>
+        </div>
+
+        <div id="historyList" class="history-list"></div>
+      </section>
+
+      <section id="configView" class="view">
+        <div class="config-card">
+          <div class="field">
+            <label for="studentNameInput">Operador o equipo</label>
+            <input id="studentNameInput" type="text" placeholder="Ej. Caja 01 - M7 Holding">
+          </div>
+          <div class="field">
+            <label for="webhookUrlInput">URL de Google Apps Script (Web App)</label>
+            <input id="webhookUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec">
+          </div>
+          <label class="toggle-row">
+            <span>Impresión automática en interna (RawBT)</span>
+            <input id="autoPrintRawBtInput" type="checkbox">
+          </label>
+          <button type="button" id="saveConfigBtn" class="save-btn">Guardar configuración</button>
+          <p class="hint">
+            M7 HOLDING GROUP v8.7. Incluye búsqueda y cancelación de operaciones con validación de tarjeta (16 dígitos) y clave de aprobación.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="android-navbar">
+      <button type="button" class="nav-hw-btn" id="hwBackBtn">&larr;</button>
+      <button type="button" class="nav-hw-btn" id="hwHomeBtn">&#9679;</button>
+      <button type="button" class="nav-hw-btn" id="hwHistoryBtn">&#9632;</button>
+    </footer>
+  </div>
+
+  <div id="modal" class="modal">
+    <div id="modalCard" class="modal-card">
+
+      <div id="stepCard" class="flow-step">
+        <div id="cardProtocolTag" class="flow-sub">M0 - 201.1 Offline Preauth</div>
+        <div id="cardAmountTag" class="flow-amount">$0.00</div>
+        <h3 style="margin-bottom:10px;">Datos de la tarjeta</h3>
+
+        <div class="chip-group" id="brandChips">
+          <button type="button" class="chip-btn active" data-brand="VISA">VISA</button>
+          <button type="button" class="chip-btn" data-brand="MASTERCARD">MASTERCARD</button>
+          <button type="button" class="chip-btn" data-brand="AMEX">AMEX</button>
+        </div>
+
+        <div class="chip-group" id="typeChips">
+          <button type="button" class="chip-btn active" data-type="DEBITO">DÉBITO</button>
+          <button type="button" class="chip-btn" data-type="CREDITO">CRÉDITO</button>
+        </div>
+
+        <div class="card-input-wrap">
+          <label for="cardNumberInput">Número de tarjeta (15 o 16 dígitos)</label>
+          <input id="cardNumberInput" class="card-num-input" type="tel" maxlength="19" placeholder="0000 0000 0000 0000" autocomplete="off">
+        </div>
+
+        <div class="card-input-wrap">
+          <label for="cardExpInput">Fecha de vencimiento (MM/AA)</label>
+          <input id="cardExpInput" class="card-exp-input" type="tel" maxlength="5" placeholder="12/28" autocomplete="off">
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" id="continueToAuthBtn" class="btn-action btn-primary" disabled>Continuar a Autorización</button>
+          <button type="button" id="cancelCardBtn" class="btn-action btn-cancel">Cancelar</button>
+        </div>
+      </div>
+
+      <div id="stepAuth" class="flow-step">
+        <div id="authProtocolTag" class="flow-sub">M0 - 201.1 Offline Preauth</div>
+        <div id="authAmountTag" class="flow-amount">$0.00</div>
+        <h3>Ingrese su Autorización</h3>
+        <p id="authRuleHint" class="flow-sub">4 o 6 dígitos</p>
+        <p id="authCardSummary" class="flow-sub">Tarjeta: VISA DEBITO **** 3711</p>
+        <div class="auth-dots" id="authDots">
+          <span class="auth-dot"></span>
+          <span class="auth-dot"></span>
+          <span class="auth-dot"></span>
+          <span class="auth-dot"></span>
+          <span class="auth-dot"></span>
+          <span class="auth-dot"></span>
+        </div>
+        <div class="pin-pad" id="authPad">
+          <button type="button" class="pin-key" data-auth="1">1</button>
+          <button type="button" class="pin-key" data-auth="2">2</button>
+          <button type="button" class="pin-key" data-auth="3">3</button>
+          <button type="button" class="pin-key" data-auth="4">4</button>
+          <button type="button" class="pin-key" data-auth="5">5</button>
+          <button type="button" class="pin-key" data-auth="6">6</button>
+          <button type="button" class="pin-key" data-auth="7">7</button>
+          <button type="button" class="pin-key" data-auth="8">8</button>
+          <button type="button" class="pin-key" data-auth="9">9</button>
+          <button type="button" class="pin-key" data-auth-action="cancel" style="color:#fca5a5;">X</button>
+          <button type="button" class="pin-key" data-auth="0">0</button>
+          <button type="button" class="pin-key" data-auth-action="back">&larr;</button>
+        </div>
+        <div class="modal-actions" id="confirmAuthWrap" style="display:none;">
+          <button type="button" id="confirmAuthBtn" class="btn-action btn-primary" disabled>Confirmar Autorización</button>
+        </div>
+      </div>
+
+      <div id="stepServer" class="flow-step">
+        <h3 id="serverHeading">Conectando al servidor...</h3>
+        <div class="progress-track">
+          <div id="serverProgress" class="progress-bar"></div>
+        </div>
+        <div id="serverLog" class="server-log"></div>
+      </div>
+
+      <div id="stepDeclined" class="flow-step">
+        <div class="result-icon">X</div>
+        <h3 style="color:#f87171;">Operación Rechazada</h3>
+        <p class="flow-sub">Código [55]: Autorización incorrecta</p>
+        <div class="modal-actions">
+          <button type="button" id="retryAuthBtn" class="btn-action btn-primary">Reintentar Autorización</button>
+          <button type="button" id="closeDeclinedBtn" class="btn-action btn-cancel">Cancelar</button>
+        </div>
+      </div>
+
+      <div id="stepTicket" class="flow-step">
+        <h3 id="modalTitle" style="color:#059669;">Operación Aprobada</h3>
+        <p id="modalStatus" style="font-size:12px; color:#475569; margin-top:4px;"></p>
+        <pre id="ticketPreview" class="ticket"></pre>
+
+        <div class="email-box">
+          <input id="clientEmailInput" class="email-input" type="email" placeholder="Correo del cliente (ej. cliente@correo.com)">
+          <button type="button" id="sendEmailBtn" class="btn-action btn-email">Enviar ticket por correo</button>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" id="copyTicketBtn" class="btn-action btn-copy">Copiar texto del ticket</button>
+          <button type="button" id="printRawBtBtn" class="btn-action btn-rawbt">Imprimir en Interna (RawBT)</button>
+          <button type="button" id="printWebBtn" class="btn-action btn-web-print">Imprimir / PDF (58mm)</button>
+          <button type="button" id="closeModalBtn" class="btn-action btn-close">Finalizar</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var STORAGE_HISTORY = "pos_m7holding_history_v8";
+      var STORAGE_CONFIG = "pos_m7holding_config_v8";
+      var memoryStore = {};
+
+      function safeGet(key) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch (e) {
+          return memoryStore[key] || null;
+        }
+      }
+
+      function safeSet(key, val) {
+        memoryStore[key] = val;
+        try {
+          window.localStorage.setItem(key, val);
+        } catch (e) {}
+      }
+
+      function safeRemove(key) {
+        delete memoryStore[key];
+        try {
+          window.localStorage.removeItem(key);
+        } catch (e) {}
+      }
+
+      var cents = "";
+      var currentAuth = "";
+      var authConfig = { min: 4, max: 6, flexible: true };
+      var currentCard = { brand: "VISA", type: "DEBITO", number: "", last4: "3711", exp: "12/28" };
+      var lastSale = null;
+      var selectedCancelFolio = null;
+      var isReprintModal = false;
+
+      var config = { studentName: "Caja 01", webhookUrl: "", autoPrintRawBT: false };
+      var salesHistory = [];
+
+      try {
+        var savedCfg = safeGet(STORAGE_CONFIG);
+        if (savedCfg) config = JSON.parse(savedCfg);
+      } catch (e) {}
+
+      try {
+        var savedHist = safeGet(STORAGE_HISTORY);
+        if (savedHist) salesHistory = JSON.parse(savedHist);
+      } catch (e) {}
+
+      var amountDisplay = document.getElementById("amountDisplay");
+      var studentDisplay = document.getElementById("studentDisplay");
+      var payBtn = document.getElementById("payBtn");
+      var payMode = document.getElementById("payMode");
+      var modal = document.getElementById("modal");
+      var modalCard = document.getElementById("modalCard");
+      var modalTitle = document.getElementById("modalTitle");
+      var modalStatus = document.getElementById("modalStatus");
+      var ticketPreview = document.getElementById("ticketPreview");
+      var studentNameInput = document.getElementById("studentNameInput");
+      var webhookUrlInput = document.getElementById("webhookUrlInput");
+      var autoPrintRawBtInput = document.getElementById("autoPrintRawBtInput");
+      var cardNumberInput = document.getElementById("cardNumberInput");
+      var cardExpInput = document.getElementById("cardExpInput");
+      var continueToAuthBtn = document.getElementById("continueToAuthBtn");
+      var authCardSummary = document.getElementById("authCardSummary");
+      var authRuleHint = document.getElementById("authRuleHint");
+      var confirmAuthWrap = document.getElementById("confirmAuthWrap");
+      var confirmAuthBtn = document.getElementById("confirmAuthBtn");
+      var clientEmailInput = document.getElementById("clientEmailInput");
+
+      var cancelSearchInput = document.getElementById("cancelSearchInput");
+      var cancelResultsList = document.getElementById("cancelResultsList");
+      var cancelFormBox = document.getElementById("cancelFormBox");
+      var cancelSelectedInfo = document.getElementById("cancelSelectedInfo");
+      var cancelCardInput = document.getElementById("cancelCardInput");
+      var cancelAuthInput = document.getElementById("cancelAuthInput");
+      var cancelErrorMsg = document.getElementById("cancelErrorMsg");
+      var confirmCancelBtn = document.getElementById("confirmCancelBtn");
+
+      function getAuthRule(protocol) {
+        var p = String(protocol || "");
+        if (p.indexOf("101.1") !== -1 || p.indexOf("101.8") !== -1) {
+          return { min: 4, max: 4, flexible: false, label: "Código de 4 dígitos" };
+        }
+        if (p.indexOf("101.3") !== -1) {
+          return { min: 6, max: 6, flexible: false, label: "Código de 6 dígitos" };
+        }
+        return { min: 4, max: 6, flexible: true, label: "Código de 4 o 6 dígitos" };
+      }
+
+      function pad2(n) {
+        return n < 10 ? "0" + n : String(n);
+      }
+
+      function updateClock() {
+        var d = new Date();
+        document.getElementById("statusClock").textContent = pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+      }
+      updateClock();
+      setInterval(updateClock, 15000);
+
+      function formatCurrency(num) {
+        var n = Number(num || 0).toFixed(2);
+        return "$" + n.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+      }
+
+      function formatTicketDate() {
+        var d = new Date();
+        return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()) + " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+      }
+
+      function formatCardSpaces(val) {
+        var digits = String(val || "").replace(/[^0-9]/g, "").slice(0, 16);
+        var parts = [];
+        for (var i = 0; i < digits.length; i += 4) {
+          parts.push(digits.slice(i, i + 4));
+        }
+        return parts.join(" ");
+      }
+
+      function updateScreen() {
+        var amountNum = parseInt(cents || "0", 10) / 100;
+        amountDisplay.textContent = formatCurrency(amountNum);
+        payBtn.disabled = !(amountNum > 0);
+        studentDisplay.textContent = "Operador: " + config.studentName;
+      }
+
+      function switchTab(tabId) {
+        var btns = document.querySelectorAll(".tab-btn");
+        for (var i = 0; i < btns.length; i++) {
+          btns[i].className = btns[i].getAttribute("data-tab") === tabId ? "tab-btn active" : "tab-btn";
+        }
+        var views = document.querySelectorAll(".view");
+        for (var j = 0; j < views.length; j++) {
+          views[j].className = views[j].id === tabId ? "view active" : "view";
+        }
+        if (tabId === "historyView") renderHistory();
+        if (tabId === "cancelView") renderCancelList();
+      }
+
+      function showFlowStep(stepId, isLight) {
+        modalCard.className = isLight ? "modal-card light" : "modal-card";
+        var steps = document.querySelectorAll(".flow-step");
+        for (var i = 0; i < steps.length; i++) {
+          steps[i].className = steps[i].id === stepId ? "flow-step active" : "flow-step";
+        }
+        modal.className = "modal active";
+      }
+
+      function generateHex(len) {
+        var out = "";
+        var chars = "0123456789ABCDEF";
+        for (var i = 0; i < len; i++) {
+          out += chars.charAt(Math.floor(Math.random() * 16));
+        }
+        return out;
+      }
+
+      function cleanAscii(str) {
+        var s = String(str || "");
+        var map = { "á":"a","é":"e","í":"i","ó":"o","ú":"u","Á":"A","É":"E","Í":"I","Ó":"O","Ú":"U","ñ":"n","Ñ":"N" };
+        var res = "";
+        for (var i = 0; i < s.length; i++) {
+          res += map[s.charAt(i)] || s.charAt(i);
+        }
+        return res;
+      }
+
+      function strToBytes(str) {
+        var s = cleanAscii(str);
+        var arr = [];
+        for (var i = 0; i < s.length; i++) {
+          arr.push(s.charCodeAt(i) & 0xFF);
+        }
+        return arr;
+      }
+
+      function buildTicketText(sale) {
+        var propina = Number(sale.propina || 0);
+        var monto = Number(sale.montoNumero || 0);
+        var total = monto + propina;
+        var brand = sale.cardBrand || "VISA";
+        var type = sale.cardType || "DEBITO";
+        var last4 = sale.cardLast4 || "3711";
+        var exp = sale.cardExp ? " VENCE: " + sale.cardExp : "";
+        var isCancelled = sale.estado === "CANCELADA";
+        var statusLine = isCancelled ? "      *** CANCELADA ***" : "            APROBADA";
+        var fechaMostrar = isCancelled && sale.cancelFecha ? sale.cancelFecha : sale.fecha;
+
+        return [
+          "        M7 HOLDING GROUP",
+          "  SEVEN PILLARS. ONE STANDARD.",
+          "            Mexico",
+          "--------------------------------",
+          isCancelled ? "      COMPROBANTE CANCELACION" : "       COMPROBANTE DE VENTA",
+          brand + " " + type + " ****" + last4 + exp,
+          type + "/BANCOPPEL/" + brand,
+          "Autorizacion: " + (sale.authCode || "203644"),
+          "Transaccion: " + sale.folio,
+          "ARQC: " + (sale.arqc || "************7B70"),
+          "AID: A0000000031010",
+          "--------------------------------",
+          "        " + fechaMostrar,
+          statusLine,
+          "         Propina: " + propina.toFixed(2),
+          "          Monto: " + (isCancelled ? "-" : "") + monto.toFixed(2),
+          "        Total: " + (isCancelled ? "-" : "") + total.toFixed(2) + " MXN",
+          "--------------------------------",
+          isCancelled ? "     OPERACION ANULADA" : "AUTORIZADO CON FIRMA ELECTRONICA",
+          "--------------------------------",
+          "        M7 HOLDING GROUP",
+          "      Afiliacion: 8893206",
+          "       ORIGINAL - NEGOCIO",
+          "\n\n"
+        ].join("\n");
+      }
+
+      function buildEscPosBase64(sale) {
+        var propina = Number(sale.propina || 0);
+        var monto = Number(sale.montoNumero || 0);
+        var total = monto + propina;
+        var brand = sale.cardBrand || "VISA";
+        var type = sale.cardType || "DEBITO";
+        var last4 = sale.cardLast4 || "3711";
+        var exp = sale.cardExp ? " VENCE: " + sale.cardExp : "";
+        var isCancelled = sale.estado === "CANCELADA";
+        var fechaMostrar = isCancelled && sale.cancelFecha ? sale.cancelFecha : sale.fecha;
+
+        var bytes = [];
+        function add(arr) {
+          for (var i = 0; i < arr.length; i++) bytes.push(arr[i]);
+        }
+
+        add([0x1B, 0x40]);
+        add([0x1B, 0x61, 0x01]);
+        add([0x1B, 0x45, 0x01]);
+        add(strToBytes("M7 HOLDING GROUP\n"));
+        add([0x1B, 0x45, 0x00]);
+        add(strToBytes("SEVEN PILLARS. ONE STANDARD.\nMexico\n--------------------------------\n"));
+        add([0x1B, 0x61, 0x00]);
+        add(strToBytes(
+          (isCancelled ? "COMPROBANTE CANCELACION\n" : "COMPROBANTE DE VENTA\n") +
+          brand + " " + type + " ****" + last4 + exp + "\n" +
+          type + "/BANCOPPEL/" + brand + "\n" +
+          "Autorizacion: " + (sale.authCode || "203644") + "\n" +
+          "Transaccion: " + sale.folio + "\n" +
+          "ARQC: " + (sale.arqc || "************7B70") + "\n" +
+          "AID: A0000000031010\n" +
+          "--------------------------------\n"
+        ));
+        add([0x1B, 0x61, 0x01]);
+        add(strToBytes(fechaMostrar + "\n"));
+        add([0x1B, 0x45, 0x01]);
+        add(strToBytes(isCancelled ? "*** CANCELADA ***\n" : "APROBADA\n"));
+        add([0x1B, 0x45, 0x00]);
+        add(strToBytes("Propina: " + propina.toFixed(2) + "\nMonto: " + (isCancelled ? "-" : "") + monto.toFixed(2) + "\n"));
+        add([0x1B, 0x45, 0x01]);
+        add(strToBytes("Total: " + (isCancelled ? "-" : "") + total.toFixed(2) + " MXN\n"));
+        add([0x1B, 0x45, 0x00]);
+        add(strToBytes(
+          "--------------------------------\n" +
+          (isCancelled ? "OPERACION ANULADA\n" : "AUTORIZADO CON FIRMA ELECTRONICA\n") +
+          "--------------------------------\n" +
+          "M7 HOLDING GROUP\n" +
+          "Afiliacion: 8893206\n" +
+          "ORIGINAL - NEGOCIO\n\n\n\n"
+        ));
+        add([0x1D, 0x56, 0x42, 0x00]);
+
+        var binary = "";
+        for (var i = 0; i < bytes.length; i++) {
+          binary += String.fromCharCode(bytes[i]);
+        }
+        return window.btoa(binary);
+      }
+
+      function printViaRawBT(sale) {
+        if (!sale) return;
+        try {
+          var b64 = buildEscPosBase64(sale);
+          var intentUrl = "intent:base64," + b64 + "#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;";
+          var a = document.createElement("a");
+          a.href = intentUrl;
+          document.body.appendChild(a);
+          a.click();
+          setTimeout(function () {
+            if (a.parentNode) a.parentNode.removeChild(a);
+          }, 500);
+        } catch (e) {
+          alert("Error al enviar a RawBT: " + e.message);
+        }
+      }
+
+      function copyTicketText() {
+        var text = ticketPreview.textContent || "";
+        if (!text) return;
+        try {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.top = "0";
+          ta.style.left = "0";
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          var ok = document.execCommand("copy");
+          document.body.removeChild(ta);
+          modalStatus.textContent = ok
+            ? "Ticket copiado. Pégalo en PrinterHelper."
+            : "Selecciona y copia el texto manualmente.";
+        } catch (e) {
+          alert("No se pudo copiar automáticamente.");
+        }
+      }
+
+      function sendTicketByEmail() {
+        if (!lastSale) return;
+        var email = (clientEmailInput.value || "").replace(/^\s+|\s+$/g, "");
+        if (!email || email.indexOf("@") === -1) {
+          alert("Ingresa un correo electrónico válido.");
+          clientEmailInput.focus();
+          return;
+        }
+        var prefix = lastSale.estado === "CANCELADA" ? "Cancelación" : "Comprobante";
+        var subject = prefix + " M7 HOLDING GROUP - Transacción #" + lastSale.folio;
+        var body = ticketPreview.textContent || buildTicketText(lastSale);
+        var mailtoUrl = "mailto:" + encodeURIComponent(email) +
+          "?subject=" + encodeURIComponent(subject) +
+          "&body=" + encodeURIComponent(body);
+        window.location.href = mailtoUrl;
+        modalStatus.textContent = "Abriendo app de correo para " + email;
+      }
+
+      function validateCardForm() {
+        var digits = cardNumberInput.value.replace(/[^0-9]/g, "");
+        var expVal = cardExpInput.value;
+        var validNum = digits.length >= 15 && digits.length <= 16;
+        var validExp = /^(0[1-9]|1[0-2])\/\d{2}$/.test(expVal);
+        continueToAuthBtn.disabled = !(validNum && validExp);
+      }
+
+      cardNumberInput.addEventListener("input", function () {
+        cardNumberInput.value = formatCardSpaces(cardNumberInput.value);
+        validateCardForm();
+      });
+
+      cardExpInput.addEventListener("input", function () {
+        var digits = cardExpInput.value.replace(/[^0-9]/g, "").slice(0, 4);
+        if (digits.length >= 3) {
+          cardExpInput.value = digits.slice(0, 2) + "/" + digits.slice(2);
+        } else {
+          cardExpInput.value = digits;
+        }
+        validateCardForm();
+      });
+
+      cancelCardInput.addEventListener("input", function () {
+        cancelCardInput.value = formatCardSpaces(cancelCardInput.value);
+        cancelErrorMsg.style.display = "none";
+      });
+
+      cancelAuthInput.addEventListener("input", function () {
+        cancelAuthInput.value = cancelAuthInput.value.replace(/[^0-9]/g, "").slice(0, 6);
+        cancelErrorMsg.style.display = "none";
+      });
+
+      cancelSearchInput.addEventListener("input", function () {
+        renderCancelList();
+      });
+
+      function renderCancelList() {
+        var q = (cancelSearchInput.value || "").replace(/^\s+|\s+$/g, "").toLowerCase();
+        cancelResultsList.innerHTML = "";
+
+        var activeSales = [];
+        for (var i = 0; i < salesHistory.length; i++) {
+          var s = salesHistory[i];
+          if (s.estado === "CANCELADA") continue;
+          if (q) {
+            var haystack = (
+              String(s.folio || "") + " " +
+              String(s.authCode || "") + " " +
+              String(s.cardLast4 || "") + " " +
+              String(s.cardBrand || "")
+            ).toLowerCase();
+            if (haystack.indexOf(q) === -1) continue;
+          }
+          activeSales.push(s);
+        }
+
+        if (activeSales.length === 0) {
+          cancelResultsList.innerHTML = '<p class="hint" style="text-align:center;margin:16px 0;">No se encontraron operaciones aprobadas para cancelar.</p>';
+          if (!findSaleByFolio(selectedCancelFolio)) {
+            selectedCancelFolio = null;
+            cancelFormBox.className = "cancel-form";
+          }
+          return;
+        }
+
+        for (var j = 0; j < activeSales.length; j++) {
+          (function (sale) {
+            var card = document.createElement("div");
+            card.className = "sale-item" + (selectedCancelFolio === sale.folio ? " selected" : "");
+            card.innerHTML =
+              '<div class="sale-meta">' +
+                '<div class="sale-title">' + sale.folio + ' · ' + (sale.cardBrand || "VISA") + ' ****' + (sale.cardLast4 || "3711") + '</div>' +
+                '<div>' + sale.fecha + ' · AUTH ' + (sale.authCode || "------") + '</div>' +
+              '</div>' +
+              '<div class="sale-right">' +
+                '<div class="sale-amount">' + formatCurrency(sale.montoNumero) + '</div>' +
+                '<span class="sync-pill sync-ok">APROBADA</span>' +
+              '</div>';
+
+            card.addEventListener("click", function () {
+              selectedCancelFolio = sale.folio;
+              cancelSelectedInfo.innerHTML =
+                '<strong>Operación seleccionada:</strong> #' + sale.folio + '<br>' +
+                '<strong>Tarjeta:</strong> ' + (sale.cardBrand || "VISA") + ' ****' + (sale.cardLast4 || "3711") +
+                ' &nbsp;|&nbsp; <strong>Monto:</strong> ' + formatCurrency(sale.montoNumero);
+              cancelCardInput.value = "";
+              cancelAuthInput.value = "";
+              cancelErrorMsg.style.display = "none";
+              cancelFormBox.className = "cancel-form active";
+              renderCancelList();
+            });
+            cancelResultsList.appendChild(card);
+          })(activeSales[j]);
+        }
+      }
+
+      function findSaleByFolio(folio) {
+        if (!folio) return null;
+        for (var i = 0; i < salesHistory.length; i++) {
+          if (salesHistory[i].folio === folio && salesHistory[i].estado !== "CANCELADA") {
+            return salesHistory[i];
+          }
+        }
+        return null;
+      }
+
+      confirmCancelBtn.addEventListener("click", function () {
+        var sale = findSaleByFolio(selectedCancelFolio);
+        if (!sale) {
+          cancelErrorMsg.textContent = "Selecciona una operación válida primero.";
+          cancelErrorMsg.style.display = "block";
+          return;
+        }
+
+        var inputDigits = cancelCardInput.value.replace(/[^0-9]/g, "");
+        var inputAuth = cancelAuthInput.value.replace(/[^0-9]/g, "");
+
+        if (inputDigits.length < 15 || inputDigits.length > 16) {
+          cancelErrorMsg.textContent = "Ingresa los 15 o 16 dígitos completos de la tarjeta.";
+          cancelErrorMsg.style.display = "block";
+          return;
+        }
+
+        var cardMatches = sale.cardNumber
+          ? (inputDigits === sale.cardNumber)
+          : (inputDigits.slice(-4) === sale.cardLast4);
+
+        if (!cardMatches) {
+          cancelErrorMsg.textContent = "El número de tarjeta no coincide con la operación.";
+          cancelErrorMsg.style.display = "block";
+          return;
+        }
+
+        if (inputAuth !== String(sale.authCode || "")) {
+          cancelErrorMsg.textContent = "La clave de aprobación no coincide con la operación.";
+          cancelErrorMsg.style.display = "block";
+          return;
+        }
+
+        sale.estado = "CANCELADA";
+        sale.cancelFecha = formatTicketDate();
+        safeSet(STORAGE_HISTORY, JSON.stringify(salesHistory));
+
+        selectedCancelFolio = null;
+        cancelFormBox.className = "cancel-form";
+        cancelCardInput.value = "";
+        cancelAuthInput.value = "";
+        cancelErrorMsg.style.display = "none";
+        renderCancelList();
+
+        isReprintModal = true;
+        lastSale = sale;
+        modalTitle.textContent = "Operación Cancelada";
+        modalTitle.style.color = "#dc2626";
+        modalStatus.textContent = "Cancelación registrada en historial local";
+        clientEmailInput.value = "";
+        ticketPreview.textContent = buildTicketText(sale);
+        showFlowStep("stepTicket", true);
+
+        if (config.autoPrintRawBT) {
+          printViaRawBT(sale);
+        }
+      });
+
+      var tabBtns = document.querySelectorAll(".tab-btn");
+      for (var t = 0; t < tabBtns.length; t++) {
+        tabBtns[t].addEventListener("click", function () {
+          switchTab(this.getAttribute("data-tab"));
+        });
+      }
+
+      document.getElementById("hwBackBtn").addEventListener("click", function () { switchTab("protocolView"); });
+      document.getElementById("hwHomeBtn").addEventListener("click", function () { switchTab("protocolView"); });
+      document.getElementById("hwHistoryBtn").addEventListener("click", function () { switchTab("historyView"); });
+
+      var protoCards = document.querySelectorAll(".protocol-card");
+      for (var p = 0; p < protoCards.length; p++) {
+        protoCards[p].addEventListener("click", function () {
+          payMode.value = this.getAttribute("data-protocol");
+          switchTab("posView");
+        });
+      }
+
+      var keys = document.querySelectorAll("#keypad .key");
+      for (var k = 0; k < keys.length; k++) {
+        keys[k].addEventListener("click", function () {
+          var action = this.getAttribute("data-action");
+          var val = this.getAttribute("data-val");
+          if (action === "clear") cents = "";
+          else if (action === "back") cents = cents.slice(0, -1);
+          else if (val && cents.length < 8) {
+            if (cents === "" && val === "0") return;
+            cents += val;
+          }
+          updateScreen();
+        });
+      }
+
+      var brandBtns = document.querySelectorAll("#brandChips .chip-btn");
+      for (var b = 0; b < brandBtns.length; b++) {
+        brandBtns[b].addEventListener("click", function () {
+          currentCard.brand = this.getAttribute("data-brand");
+          for (var i = 0; i < brandBtns.length; i++) brandBtns[i].className = "chip-btn";
+          this.className = "chip-btn active";
+        });
+      }
+
+      var typeBtns = document.querySelectorAll("#typeChips .chip-btn");
+      for (var ty = 0; ty < typeBtns.length; ty++) {
+        typeBtns[ty].addEventListener("click", function () {
+          currentCard.type = this.getAttribute("data-type");
+          for (var i = 0; i < typeBtns.length; i++) typeBtns[i].className = "chip-btn";
+          this.className = "chip-btn active";
+        });
+      }
+
+      payBtn.addEventListener("click", function () {
+        isReprintModal = false;
+        var amountNum = parseInt(cents || "0", 10) / 100;
+        document.getElementById("cardProtocolTag").textContent = payMode.value;
+        document.getElementById("cardAmountTag").textContent = formatCurrency(amountNum);
+        cardNumberInput.value = "";
+        cardExpInput.value = "";
+        continueToAuthBtn.disabled = true;
+        showFlowStep("stepCard", false);
+      });
+
+      function setupAuthScreen() {
+        authConfig = getAuthRule(payMode.value);
+        currentAuth = "";
+        authRuleHint.textContent = authConfig.label;
+        confirmAuthWrap.style.display = authConfig.flexible ? "block" : "none";
+        confirmAuthBtn.disabled = true;
+        updateAuthDots();
+      }
+
+      continueToAuthBtn.addEventListener("click", function () {
+        var digits = cardNumberInput.value.replace(/[^0-9]/g, "");
+        if (digits.length < 15 || !/^(0[1-9]|1[0-2])\/\d{2}$/.test(cardExpInput.value)) return;
+        currentCard.number = digits;
+        currentCard.last4 = digits.slice(-4);
+        currentCard.exp = cardExpInput.value;
+        var amountNum = parseInt(cents || "0", 10) / 100;
+        document.getElementById("authProtocolTag").textContent = payMode.value;
+        document.getElementById("authAmountTag").textContent = formatCurrency(amountNum);
+        authCardSummary.textContent = "Tarjeta: " + currentCard.brand + " " + currentCard.type + " **** " + currentCard.last4 + " (" + currentCard.exp + ")";
+        setupAuthScreen();
+        showFlowStep("stepAuth", false);
+      });
+
+      document.getElementById("cancelCardBtn").addEventListener("click", function () {
+        modal.className = "modal";
+      });
+
+      function updateAuthDots() {
+        var dots = document.querySelectorAll("#authDots .auth-dot");
+        for (var i = 0; i < dots.length; i++) {
+          if (i >= authConfig.max) {
+            dots[i].className = "auth-dot hidden";
+          } else {
+            dots[i].className = i < currentAuth.length ? "auth-dot filled" : "auth-dot";
+          }
+        }
+        if (authConfig.flexible) {
+          confirmAuthBtn.disabled = !(currentAuth.length === 4 || currentAuth.length === 6);
+        }
+      }
+
+      confirmAuthBtn.addEventListener("click", function () {
+        if (currentAuth.length === 4 || currentAuth.length === 6) {
+          runServerProcess(currentAuth);
+        }
+      });
+
+      var authKeys = document.querySelectorAll("#authPad .pin-key");
+      for (var ak = 0; ak < authKeys.length; ak++) {
+        authKeys[ak].addEventListener("click", function () {
+          var action = this.getAttribute("data-auth-action");
+          var val = this.getAttribute("data-auth");
+          if (action === "cancel") {
+            modal.className = "modal";
+            return;
+          }
+          if (action === "back") {
+            currentAuth = currentAuth.slice(0, -1);
+            updateAuthDots();
+            return;
+          }
+          if (val && currentAuth.length < authConfig.max) {
+            currentAuth += val;
+            updateAuthDots();
+            if (currentAuth.length === authConfig.max) {
+              setTimeout(function () { runServerProcess(currentAuth); }, 200);
+            }
+          }
+        });
+      }
+
+      function syncSaleToSheets(sale, cb) {
+        if (!config.webhookUrl) { if (cb) cb(false); return; }
+        try {
+          var xhr = new XMLHttpRequest();
+          xhr.open("POST", config.webhookUrl, true);
+          xhr.setRequestHeader("Content-Type", "text/plain;charset=utf-8");
+          xhr.onreadystatechange = function () {
+            if (xhr.readyState === 4) {
+              var ok = false;
+              try {
+                var json = JSON.parse(xhr.responseText);
+                ok = json && json.status === "ok";
+              } catch (e) {}
+              if (cb) cb(ok);
+            }
+          };
+          xhr.onerror = function () { if (cb) cb(false); };
+          xhr.send(JSON.stringify(sale));
+        } catch (e) {
+          if (cb) cb(false);
+        }
+      }
+
+      function runServerProcess(authInput) {
+        showFlowStep("stepServer", false);
+        var logBox = document.getElementById("serverLog");
+        var bar = document.getElementById("serverProgress");
+        var heading = document.getElementById("serverHeading");
+
+        logBox.innerHTML = "";
+        bar.style.width = "15%";
+        heading.textContent = "Leyendo chip EMV...";
+
+        var arqc = generateHex(16);
+        var authCode = authInput || String(Math.floor(100000 + Math.random() * 900000));
+        var isDeclined = authInput === "0000" || authInput === "000000";
+
+        var steps = [
+          { pct: "25%", head: "Leyendo chip EMV...", text: "> " + currentCard.brand + " ****" + currentCard.last4 + " VENCE " + currentCard.exp },
+          { pct: "50%", head: "Cifrando transacción...", text: "> ARQC: " + arqc },
+          { pct: "75%", head: "Conectando al servidor...", text: "> TX ISO 8583 [MTI 0200] · Autorización cifrada" },
+          { pct: "95%", head: "Esperando respuesta...", text: "> Validando autorización con banco emisor..." }
+        ];
+
+        var idx = 0;
+        function nextStep() {
+          if (idx < steps.length) {
+            var st = steps[idx];
+            bar.style.width = st.pct;
+            heading.textContent = st.head;
+            var div = document.createElement("div");
+            div.textContent = st.text;
+            logBox.appendChild(div);
+            idx++;
+            setTimeout(nextStep, 500);
+            return;
+          }
+
+          bar.style.width = "100%";
+          if (isDeclined) {
+            var errLine = document.createElement("div");
+            errLine.className = "log-err";
+            errLine.textContent = "> RX [55] DECLINED · AUTORIZACIÓN INCORRECTA";
+            logBox.appendChild(errLine);
+            setTimeout(function () { showFlowStep("stepDeclined", false); }, 600);
+            return;
+          }
+
+          var okLine = document.createElement("div");
+          okLine.className = "log-ok";
+          okLine.textContent = "> RX [00] APPROVED · AUTH #" + authCode;
+          logBox.appendChild(okLine);
+
+          setTimeout(function () {
+            var sale = {
+              folio: String(Math.floor(100000000 + Math.random() * 900000000)),
+              authCode: authCode,
+              arqc: "************" + arqc.slice(-4),
+              fecha: formatTicketDate(),
+              alumno: config.studentName,
+              metodo: payMode.value,
+              cardBrand: currentCard.brand,
+              cardType: currentCard.type,
+              cardNumber: currentCard.number,
+              cardLast4: currentCard.last4,
+              cardExp: currentCard.exp,
+              montoNumero: parseInt(cents || "0", 10) / 100,
+              propina: 0,
+              estado: "APROBADA",
+              synced: false
+            };
+
+            lastSale = sale;
+            salesHistory.unshift(sale);
+            safeSet(STORAGE_HISTORY, JSON.stringify(salesHistory));
+
+            modalTitle.textContent = "Operación Aprobada";
+            modalTitle.style.color = "#059669";
+            clientEmailInput.value = "";
+            ticketPreview.textContent = buildTicketText(sale);
+            showFlowStep("stepTicket", true);
+
+            if (config.autoPrintRawBT) {
+              modalStatus.textContent = "Enviando ticket a RawBT...";
+              printViaRawBT(sale);
+            } else {
+              modalStatus.textContent = "Guardado en historial local";
+            }
+
+            if (config.webhookUrl) {
+              syncSaleToSheets(sale, function (ok) {
+                sale.synced = ok;
+                safeSet(STORAGE_HISTORY, JSON.stringify(salesHistory));
+                modalStatus.textContent = ok ? "Impreso y registrado en Google Sheets" : "Guardado en local";
+              });
+            }
+          }, 500);
+        }
+        nextStep();
+      }
+
+      document.getElementById("retryAuthBtn").addEventListener("click", function () {
+        setupAuthScreen();
+        showFlowStep("stepAuth", false);
+      });
+
+      document.getElementById("closeDeclinedBtn").addEventListener("click", function () {
+        modal.className = "modal";
+      });
+
+      function renderHistory() {
+        var list = document.getElementById("historyList");
+        var total = 0;
+        var activeCount = 0;
+        var pending = 0;
+        for (var i = 0; i < salesHistory.length; i++) {
+          if (salesHistory[i].estado !== "CANCELADA") {
+            total += Number(salesHistory[i].montoNumero || 0);
+            activeCount++;
+          }
+          if (!salesHistory[i].synced) pending++;
+        }
+
+        document.getElementById("summaryTotal").textContent = formatCurrency(total);
+        document.getElementById("summaryCount").textContent = activeCount + " activas (" + salesHistory.length + " total)";
+        document.getElementById("summaryPending").textContent = pending + " sin sincronizar";
+
+        list.innerHTML = "";
+        if (salesHistory.length === 0) {
+          list.innerHTML = '<p class="hint" style="text-align:center;margin-top:20px;">Aún no hay operaciones registradas.</p>';
+          return;
+        }
+
+        for (var j = 0; j < salesHistory.length; j++) {
+          (function (sale) {
+            var isCancelled = sale.estado === "CANCELADA";
+            var pillClass = isCancelled ? "sync-cancel" : (sale.synced ? "sync-ok" : "sync-local");
+            var pillText = isCancelled ? "CANCELADA" : (sale.synced ? "Sheets OK" : "Local");
+
+            var card = document.createElement("div");
+            card.className = "sale-item" + (isCancelled ? " cancelled" : "");
+            card.innerHTML =
+              '<div class="sale-meta">' +
+                '<div class="sale-title">' + sale.folio + ' · ' + (sale.cardBrand || "VISA") + ' ****' + (sale.cardLast4 || "3711") + '</div>' +
+                '<div>' + sale.fecha + ' · AUTH ' + (sale.authCode || "------") + '</div>' +
+                '<div>' + sale.alumno + '</div>' +
+              '</div>' +
+              '<div class="sale-right">' +
+                '<div class="sale-amount' + (isCancelled ? " cancelled" : "") + '">' + formatCurrency(sale.montoNumero) + '</div>' +
+                '<span class="sync-pill ' + pillClass + '">' + pillText + '</span>' +
+              '</div>';
+
+            card.addEventListener("click", function () {
+              isReprintModal = true;
+              lastSale = sale;
+              modalTitle.textContent = isCancelled ? ("Cancelación " + sale.folio) : ("Reimpresión " + sale.folio);
+              modalTitle.style.color = isCancelled ? "#dc2626" : "#059669";
+              modalStatus.textContent = isCancelled ? "Operación anulada" : (sale.synced ? "Sincronizado en Sheets" : "Registro local");
+              clientEmailInput.value = "";
+              ticketPreview.textContent = buildTicketText(sale);
+              showFlowStep("stepTicket", true);
+            });
+            list.appendChild(card);
+          })(salesHistory[j]);
+        }
+      }
+
+      document.getElementById("exportCsvBtn").addEventListener("click", function () {
+        if (!salesHistory.length) return alert("No hay ventas para exportar.");
+        var lines = ["Fecha,Operador,Transaccion,Autorizacion,Tarjeta,Vencimiento,Estado,Monto"];
+        for (var i = 0; i < salesHistory.length; i++) {
+          var s = salesHistory[i];
+          lines.push('"' + s.fecha + '","' + s.alumno + '",' + s.folio + ',' + (s.authCode || "") + ',"' + (s.cardBrand || "VISA") + ' ****' + (s.cardLast4 || "3711") + '","' + (s.cardExp || "") + '","' + (s.estado || "APROBADA") + '",' + Number(s.montoNumero || 0).toFixed(2));
+        }
+        var blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "corte-m7-holding-group.csv";
+        a.click();
+      });
+
+      document.getElementById("clearHistoryBtn").addEventListener("click", function () {
+        if (!confirm("¿Borrar el historial guardado?")) return;
+        salesHistory = [];
+        selectedCancelFolio = null;
+        safeRemove(STORAGE_HISTORY);
+        renderHistory();
+      });
+
+      studentNameInput.value = config.studentName || "Caja 01";
+      webhookUrlInput.value = config.webhookUrl || "";
+      autoPrintRawBtInput.checked = Boolean(config.autoPrintRawBT);
+
+      document.getElementById("saveConfigBtn").addEventListener("click", function () {
+        config.studentName = studentNameInput.value.replace(/^\s+|\s+$/g, "") || "Caja 01";
+        config.webhookUrl = webhookUrlInput.value.replace(/^\s+|\s+$/g, "");
+        config.autoPrintRawBT = autoPrintRawBtInput.checked;
+        safeSet(STORAGE_CONFIG, JSON.stringify(config));
+        updateScreen();
+        alert("Configuración guardada.");
+      });
+
+      document.getElementById("sendEmailBtn").addEventListener("click", sendTicketByEmail);
+      document.getElementById("printRawBtBtn").addEventListener("click", function () { printViaRawBT(lastSale); });
+      document.getElementById("copyTicketBtn").addEventListener("click", copyTicketText);
+      document.getElementById("printWebBtn").addEventListener("click", function () { window.print(); });
+      document.getElementById("closeModalBtn").addEventListener("click", function () {
+        if (!isReprintModal) {
+          cents = "";
+          updateScreen();
+        }
+        modal.className = "modal";
+      });
+
+      updateScreen();
+    })();
+  </script>
+</body>
+</html>
